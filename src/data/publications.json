@@ -1,4 +1,5 @@
 [
+  { "id": "urfels2024", "type": "documentation", "authors": "Urfels et al.", "year": 2024, "venue": "IRRI", "title": "LCAS-APT Protocol (Landscape Crop Assessment Survey and Agronomy Prioritization Tool) Version 0.1", "file": "urfels2024.pdf" },
   { "id": "nayak2023", "type": "analysis", "authors": "Nayak et al.", "year": 2023, "venue": "Energy", "title": "Pathways and determinants of sustainable energy use for rice farms in India", "file": "nayak2023.pdf" },
   { "id": "urfels2023", "type": "analysis", "authors": "Urfels et al.", "year": 2023, "venue": "Agricultural Systems", "title": "Farm size limits agriculture’s poverty reduction potential in Eastern India even with irrigation-led intensification", "file": "urfels2023.pdf" },
   { "id": "mcdonald2022", "type": "analysis", "authors": "McDonald et al.", "year": 2022, "venue": "Nature Food", "title": "Time management governs climate resilience and productivity in the coupled rice–wheat cropping systems of eastern India", "file": "mcdonald2022.pdf" },
