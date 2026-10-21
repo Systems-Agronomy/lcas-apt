@@ -8,30 +8,41 @@ interface Props {
   description?: string;
   crumbs?: Crumb[];
   narrow?: boolean;
+  /** Dark (brand-green) header instead of the light one. Use on pages that have no other dark section, to keep a light/dark rhythm across the site. */
+  dark?: boolean;
 }
-const { title, eyebrow, description, crumbs = [], narrow = false } = Astro.props;
+const { title, eyebrow, description, crumbs = [], narrow = false, dark = false } = Astro.props;
 ---
-<section class="relative overflow-hidden border-b border-line bg-surface-2/60">
-  <div class="bg-contours-ink absolute inset-0" aria-hidden="true"></div>
-  <div class="absolute -right-24 -top-24 size-72 rounded-full bg-gold-300/20 blur-3xl" aria-hidden="true"></div>
+<section
+  class:list={[
+    'relative overflow-hidden',
+    dark ? 'bg-paddy-800 text-white' : 'border-b border-line bg-surface-2/60',
+  ]}
+>
+  <div class:list={[dark ? 'bg-contours' : 'bg-contours-ink', 'absolute inset-0']} aria-hidden="true"></div>
+  <div class:list={['absolute -right-24 -top-24 size-72 rounded-full blur-3xl', dark ? 'bg-gold-400/15' : 'bg-gold-300/20']} aria-hidden="true"></div>
   <div class="container-site relative py-12 lg:py-16">
     {crumbs.length > 0 && (
       <nav aria-label="Breadcrumb" class="mb-6">
-        <ol class="flex flex-wrap items-center gap-1.5 text-sm text-muted">
-          <li><a href={url('/')} class="hover:text-brand">Home</a></li>
+        <ol class:list={['flex flex-wrap items-center gap-1.5 text-sm', dark ? 'text-white/60' : 'text-muted']}>
+          <li><a href={url('/')} class:list={dark ? 'hover:text-white' : 'hover:text-brand'}>Home</a></li>
           {crumbs.map((c) => (
             <li class="flex items-center gap-1.5">
               <Icon name="chevron-right" size={14} class="opacity-60" />
-              {c.href ? <a href={url(c.href)} class="hover:text-brand">{c.label}</a> : <span aria-current="page" class="text-ink-soft">{c.label}</span>}
+              {c.href ? (
+                <a href={url(c.href)} class:list={dark ? 'hover:text-white' : 'hover:text-brand'}>{c.label}</a>
+              ) : (
+                <span aria-current="page" class:list={dark ? 'text-white/85' : 'text-ink-soft'}>{c.label}</span>
+              )}
             </li>
           ))}
         </ol>
       </nav>
     )}
     <div class:list={[narrow ? 'max-w-3xl' : 'max-w-4xl']}>
-      {eyebrow && <p class="eyebrow mb-4">{eyebrow}</p>}
-      <h1 class="text-4xl font-semibold leading-[1.1] text-ink sm:text-5xl">{title}</h1>
-      {description && <p class="mt-5 max-w-2xl text-lg leading-relaxed text-muted">{description}</p>}
+      {eyebrow && <p class:list={['eyebrow mb-4', dark && '!text-gold-300']}>{eyebrow}</p>}
+      <h1 class:list={['text-4xl font-semibold leading-[1.1] sm:text-5xl', dark ? 'text-white' : 'text-ink']}>{title}</h1>
+      {description && <p class:list={['mt-5 max-w-2xl text-lg leading-relaxed', dark ? 'text-white/75' : 'text-muted']}>{description}</p>}
       <slot />
     </div>
   </div>

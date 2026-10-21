@@ -16,10 +16,11 @@ const total = modules.reduce((n, m) => n + count(m.body), 0);
     title="Survey modules"
     description={`Each module is a core set of questions with documented variables, ready to deploy as an XLSForm. Combine the ones you need into a survey that takes under 45 minutes. ${total}+ questions are documented across ${modules.length} modules.`}
     crumbs={[{ label: 'Survey modules' }]}
+    dark
   >
     <div class="mt-8 flex flex-wrap gap-3">
-      <a href={url('/modules/introduction/')} class="btn btn-brand">Start with the introduction <Icon name="arrow-right" size={18} /></a>
-      <a href={url('/downloads/forms/standard-template.xlsx')} download class="btn btn-ghost"><Icon name="file-spreadsheet" size={18} /> Standard XLSForm template</a>
+      <a href={url('/modules/introduction/')} class="btn btn-accent">Start with the introduction <Icon name="arrow-right" size={18} /></a>
+      <a href={url('/downloads/forms/standard-template.xlsx')} download class="btn btn-on-dark"><Icon name="file-spreadsheet" size={18} /> Standard XLSForm template</a>
     </div>
   </PageHeader>
 

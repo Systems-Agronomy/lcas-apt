@@ -16,10 +16,11 @@ const steps = await getSteps();
     title="From raw submissions to insight, in R"
     description="LCAS is designed for rapid insight. These scripts take you through the full workflow, from pulling data off the server to an automated report. Each step works with the anonymized India datasets, so you can try it before using your own data."
     crumbs={[{ label: 'Toolbox' }]}
+    dark
   >
     <div class="mt-8 flex flex-wrap gap-3">
-      <a href={url(`/toolbox/${steps[0].id}/`)} class="btn btn-brand">Start with step 1 <Icon name="arrow-right" size={18} /></a>
-      <a href={SITE.githubRepo} class="btn btn-ghost"><Icon name="github" size={17} /> Clone the repository</a>
+      <a href={url(`/toolbox/${steps[0].id}/`)} class="btn btn-accent">Start with step 1 <Icon name="arrow-right" size={18} /></a>
+      <a href={SITE.githubRepo} class="btn btn-on-dark"><Icon name="github" size={17} /> Clone the repository</a>
     </div>
   </PageHeader>
 

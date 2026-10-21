@@ -17,6 +17,7 @@ const orgs = [...new Set(people.map((p) => p.data.org.split(' & ')[0]))];
     title="The LCAS team"
     description="LCAS has been co-developed by CSISA, ICAR and many others, and benefits from the contributions of many people. Here are the coordinators and core development team."
     crumbs={[{ label: 'About', href: '/about/' }, { label: 'People' }]}
+    dark
   >
     <ul class="mt-6 flex flex-wrap gap-2">{orgs.map((o) => <li class="chip !bg-surface !border !border-line">{o}</li>)}</ul>
   </PageHeader>
