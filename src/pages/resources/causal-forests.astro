@@ -1,0 +1,11 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHeader from '@/components/PageHeader.astro';
+import ReportFrame from '@/components/ReportFrame.astro';
+---
+<BaseLayout title="Causal forests for yield drivers" description="Causal machine-learning analysis of LCAS data by Maxwell Mkondiwa.">
+  <PageHeader eyebrow="Research notebook · Maxwell Mkondiwa" title="Causal forests for yield drivers" description="A generalized random forest analysis estimating the effect of management practices on yields, using LCAS data." crumbs={[{ label: 'Resources', href: '/resources/' }, { label: 'Causal forests' }]} />
+  <section class="container-site py-10 lg:py-14">
+    <ReportFrame src="/reports/causal-forests.html" title="Causal forests notebook" />
+  </section>
+</BaseLayout>

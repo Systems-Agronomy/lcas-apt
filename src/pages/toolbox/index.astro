@@ -1,0 +1,73 @@
+---
+import { Image } from 'astro:assets';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHeader from '@/components/PageHeader.astro';
+import Icon from '@/components/Icon.astro';
+import workflow from '@/assets/images/workflow-analysis.png';
+import { getSteps, EXAMPLES } from '@/lib/toolbox';
+import { SITE } from '@/config';
+import { url } from '@/lib/url';
+
+const steps = await getSteps();
+---
+<BaseLayout title="R toolbox" description="R scripts to import, clean, anonymize, enrich, reshape, combine and report on LCAS survey data.">
+  <PageHeader
+    eyebrow="Toolbox"
+    title="From raw submissions to insight, in R"
+    description="LCAS is designed for rapid insight. These scripts take you through the full workflow, from pulling data off the server to an automated report. Each step works with the anonymized India datasets, so you can try it before using your own data."
+    crumbs={[{ label: 'Toolbox' }]}
+  >
+    <div class="mt-8 flex flex-wrap gap-3">
+      <a href={url(`/toolbox/${steps[0].id}/`)} class="btn btn-brand">Start with step 1 <Icon name="arrow-right" size={18} /></a>
+      <a href={SITE.githubRepo} class="btn btn-ghost"><Icon name="github" size={17} /> Clone the repository</a>
+    </div>
+  </PageHeader>
+
+  <section class="container-site py-14 lg:py-20">
+    <div class="mb-10 max-w-2xl">
+      <p class="eyebrow">The workflow</p>
+      <h2 class="mt-3 text-3xl font-semibold text-ink">Six steps</h2>
+      <p class="mt-3 text-muted">Data collection with ODK or KoboToolbox comes first (survey deployment guidance is coming soon). Then:</p>
+    </div>
+
+    <!-- Stepper -->
+    <ol class="relative grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+      {steps.map((s) => (
+        <li>
+          <a href={url(`/toolbox/${s.id}/`)} class="card card-link group flex h-full gap-5 p-6">
+            <div class="flex flex-col items-center">
+              <span class="grid size-11 place-items-center rounded-full bg-brand font-display text-lg font-semibold text-brand-ink">{s.data.step}</span>
+            </div>
+            <div class="flex-1">
+              <div class="flex items-center gap-2 text-muted"><Icon name={s.data.icon} size={17} /><span class="text-xs font-semibold uppercase tracking-[0.12em]">Step {s.data.step}</span></div>
+              <h3 class="mt-1.5 text-xl font-semibold text-ink group-hover:text-brand">{s.data.title}</h3>
+              <p class="mt-2 text-[0.9375rem] leading-relaxed text-muted">{s.data.summary}</p>
+            </div>
+          </a>
+        </li>
+      ))}
+    </ol>
+
+    <figure class="card mt-14 overflow-hidden p-4 sm:p-6">
+      <Image src={workflow} alt="Diagram of the LCAS analysis workflow: data collection, import, cleaning, adding variables, automated analytics and advanced analytics" widths={[800, 1600, 2400]} sizes="(min-width: 1280px) 1200px, 100vw" class="w-full rounded-xl bg-white" />
+      <figcaption class="mt-4 text-center text-sm text-muted">The LCAS analysis workflow.</figcaption>
+    </figure>
+
+    <div class="mt-20">
+      <p class="eyebrow">Worked examples</p>
+      <h2 class="mt-3 text-3xl font-semibold text-ink">See the output</h2>
+      <div class="mt-8 grid gap-5 md:grid-cols-2">
+        {EXAMPLES.map((e) => (
+          <a href={url(`/toolbox/${e.slug}/`)} class="card card-link group flex items-start gap-5 p-6">
+            <span class="icon-tile"><Icon name={e.icon} size={22} /></span>
+            <div>
+              <h3 class="text-xl font-semibold text-ink group-hover:text-brand">{e.title}</h3>
+              <p class="mt-2 text-[0.9375rem] text-muted">{e.summary}</p>
+              <span class="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-brand">Open example <Icon name="arrow-right" size={16} /></span>
+            </div>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>

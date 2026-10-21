@@ -1,0 +1,17 @@
+---
+/** Embeds a pre-rendered R Markdown report from public/reports with an "open full screen" link. */
+import Icon from './Icon.astro';
+import { url } from '@/lib/url';
+interface Props { src: string; title: string }
+const { src, title } = Astro.props;
+---
+<div class="card overflow-hidden">
+  <div class="flex flex-wrap items-center justify-between gap-3 border-b border-line bg-surface-2 px-4 py-2.5">
+    <span class="flex items-center gap-2 text-sm font-medium text-ink-soft">
+      <span class="flex gap-1.5" aria-hidden="true"><span class="size-2.5 rounded-full bg-line"></span><span class="size-2.5 rounded-full bg-line"></span><span class="size-2.5 rounded-full bg-line"></span></span>
+      {title}
+    </span>
+    <a href={url(src)} target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 text-sm font-semibold text-brand hover:underline">Open full screen <Icon name="arrow-up-right" size={15} /></a>
+  </div>
+  <iframe src={url(src)} title={title} loading="lazy" class="block h-[78vh] min-h-[520px] w-full bg-white"></iframe>
+</div>

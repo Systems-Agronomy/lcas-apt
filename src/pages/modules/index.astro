@@ -1,0 +1,96 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHeader from '@/components/PageHeader.astro';
+import Icon from '@/components/Icon.astro';
+import { getModules } from '@/lib/modules';
+import { MODULE_CATEGORIES } from '@/config';
+import { url } from '@/lib/url';
+
+const modules = await getModules();
+const count = (body = '') => (body.match(/^\s*\d+\.\s+\*\*[A-Za-z][\w]*\*\*/gm) ?? []).length;
+const total = modules.reduce((n, m) => n + count(m.body), 0);
+---
+<BaseLayout title="Survey modules" description="Browse the 18 LCAS survey modules: documented XLSForms for every key aspect of smallholder crop production.">
+  <PageHeader
+    eyebrow="Documentation"
+    title="Survey modules"
+    description={`Each module is a core set of questions with documented variables, ready to deploy as an XLSForm. Combine the ones you need into a survey that takes under 45 minutes. ${total}+ questions are documented across ${modules.length} modules.`}
+    crumbs={[{ label: 'Survey modules' }]}
+  >
+    <div class="mt-8 flex flex-wrap gap-3">
+      <a href={url('/modules/introduction/')} class="btn btn-brand">Start with the introduction <Icon name="arrow-right" size={18} /></a>
+      <a href={url('/downloads/forms/standard-template.xlsx')} download class="btn btn-ghost"><Icon name="file-spreadsheet" size={18} /> Standard XLSForm template</a>
+    </div>
+  </PageHeader>
+
+  <section class="container-site py-12 lg:py-16">
+    <!-- Filters -->
+    <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+      <div class="flex flex-wrap gap-2" role="group" aria-label="Filter by category">
+        <button type="button" class="filter-chip" data-filter="all" aria-pressed="true">All modules</button>
+        {MODULE_CATEGORIES.map((c) => <button type="button" class="filter-chip" data-filter={c.id} aria-pressed="false">{c.label}</button>)}
+      </div>
+      <label class="relative w-full lg:w-80">
+        <span class="sr-only">Search modules</span>
+        <Icon name="search" size={18} class="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-muted" />
+        <input type="search" class="input" placeholder="Search modules or variables…" data-module-search />
+      </label>
+    </div>
+
+    {MODULE_CATEGORIES.map((cat) => (
+      <div class="mt-12" data-category-group={cat.id}>
+        <div class="mb-5 flex items-baseline gap-3 border-b border-line pb-3">
+          <h2 class="text-2xl font-semibold text-ink">{cat.label}</h2>
+          <p class="hidden text-sm text-muted sm:block">{cat.description}</p>
+        </div>
+        <ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {modules.filter((m) => m.data.category === cat.id).map((m) => (
+            <li data-module data-category={m.data.category}
+                data-search={`${m.data.title} ${m.data.summary} ${(m.body?.match(/\*\*([A-Za-z]\w*)\*\*/g) ?? []).join(' ')}`.toLowerCase().replace(/\*/g, '')}>
+              <a href={url(`/modules/${m.id}/`)} class="card card-link group flex h-full flex-col p-6">
+                <div class="flex items-start justify-between">
+                  <span class="icon-tile"><Icon name={m.data.icon} size={22} /></span>
+                  <span class="font-mono text-sm text-muted">{String(m.data.order).padStart(2, '0')}</span>
+                </div>
+                <h3 class="mt-5 text-xl font-semibold leading-snug text-ink group-hover:text-brand">{m.data.title}</h3>
+                <p class="mt-2 flex-1 text-[0.9375rem] leading-relaxed text-muted">{m.data.summary}</p>
+                <div class="mt-5 flex items-center justify-between text-sm">
+                  <span class="text-muted">{count(m.body) > 0 ? `${count(m.body)} questions` : 'Reference'}</span>
+                  <span class="inline-flex items-center gap-1 font-semibold text-brand transition-all group-hover:gap-2">View <Icon name="arrow-right" size={16} /></span>
+                </div>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    ))}
+    <p class="mt-12 hidden rounded-2xl border border-dashed border-line p-10 text-center text-muted" data-empty>No modules match your search.</p>
+  </section>
+</BaseLayout>
+
+<script>
+  const chips = document.querySelectorAll<HTMLButtonElement>('[data-filter]');
+  const items = document.querySelectorAll<HTMLElement>('[data-module]');
+  const groups = document.querySelectorAll<HTMLElement>('[data-category-group]');
+  const search = document.querySelector<HTMLInputElement>('[data-module-search]')!;
+  const empty = document.querySelector<HTMLElement>('[data-empty]')!;
+  let filter = 'all';
+
+  function apply() {
+    const q = search.value.trim().toLowerCase();
+    let shown = 0;
+    items.forEach((el) => {
+      const ok = (filter === 'all' || el.dataset.category === filter) && (!q || el.dataset.search!.includes(q));
+      el.hidden = !ok;
+      if (ok) shown++;
+    });
+    groups.forEach((g) => (g.hidden = ![...g.querySelectorAll<HTMLElement>('[data-module]')].some((el) => !el.hidden)));
+    empty.classList.toggle('hidden', shown > 0);
+  }
+  chips.forEach((c) => c.addEventListener('click', () => {
+    filter = c.dataset.filter!;
+    chips.forEach((x) => x.setAttribute('aria-pressed', String(x === c)));
+    apply();
+  }));
+  search.addEventListener('input', apply);
+</script>

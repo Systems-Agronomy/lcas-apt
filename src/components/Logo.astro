@@ -1,0 +1,17 @@
+---
+interface Props { class?: string; light?: boolean }
+const { class: className, light = false } = Astro.props;
+---
+<span class:list={['inline-flex items-center gap-2.5', className]}>
+  <svg width="36" height="36" viewBox="0 0 40 40" aria-hidden="true" class="shrink-0">
+    <rect width="40" height="40" rx="11" fill={light ? '#ffffff' : '#1f4d3a'} />
+    <path d="M7 27c5-3.2 9.5-3.2 13 0s8 3.2 13 0" stroke={light ? '#1f4d3a' : '#8cc084'} stroke-width="2.4" fill="none" stroke-linecap="round" />
+    <path d="M7 21c5-3.2 9.5-3.2 13 0s8 3.2 13 0" stroke={light ? '#2f7350' : '#6ba368'} stroke-width="2.4" fill="none" stroke-linecap="round" opacity=".8" />
+    <path d="M7 33c5-3.2 9.5-3.2 13 0s8 3.2 13 0" stroke={light ? '#4f8d6a' : '#4f8d6a'} stroke-width="2.4" fill="none" stroke-linecap="round" opacity=".7" />
+    <circle cx="28" cy="11.5" r="4.2" fill="#e0a526" />
+  </svg>
+  <span class="leading-none">
+    <span class:list={['block font-display text-[1.35rem] font-semibold tracking-tight', light ? 'text-white' : 'text-ink']}>LCAS</span>
+    <span class:list={['mt-0.5 hidden text-[0.68rem] font-medium tracking-wide sm:block', light ? 'text-white/70' : 'text-muted']}>Landscape Crop Assessment Survey</span>
+  </span>
+</span>

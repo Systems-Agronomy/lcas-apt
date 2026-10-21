@@ -1,0 +1,18 @@
+[
+  { "id": "ajm", "name": "Andrew J. McDonald", "role": "Professor", "org": "Cornell University", "photo": "ajm.jpg" },
+  { "id": "pc", "name": "Peter Craufurd", "role": "CSISA Project Leader (India)", "org": "CIMMYT", "photo": "pc.jpg" },
+  { "id": "rkm", "name": "Ram K. Malik", "role": "CSISA India Country Coordinator", "org": "CIMMYT", "photo": "rkm.jpg" },
+  { "id": "vk", "name": "Virender Kumar", "role": "Research Leader, Climate-adaptive Agronomy & Mechanization", "org": "IRRI", "photo": "vk.jpg" },
+  { "id": "aa", "name": "Anurag Ajay", "role": "Monitoring and Evaluation Specialist", "org": "CIMMYT", "photo": "aa.jpg" },
+  { "id": "as", "name": "Arindam Samaddar", "role": "Social Scientist", "org": "IRRI", "photo": "as.jpg" },
+  { "id": "sk", "name": "Saral Karki", "role": "Data Specialist", "org": "CIMMYT", "photo": "sk.jpg" },
+  { "id": "gp", "name": "Gokul Paudel", "role": "Socioeconomist", "org": "CIMMYT", "photo": "gp.jpg" },
+  { "id": "sp", "name": "Shishpal Poonia", "role": "Socioeconomist", "org": "CIMMYT", "photo": "sp.jpg" },
+  { "id": "sm", "name": "Sugandha Munshi", "role": "Lead Specialist", "org": "IRRI", "photo": "sm.jpg" },
+  { "id": "au", "name": "Anton Urfels", "role": "Senior Water Scientist", "org": "IRRI", "photo": "au.jpg" },
+  { "id": "ak", "name": "Avinash Kishore", "role": "Senior Research Fellow", "org": "IFPRI", "photo": "ak.jpg" },
+  { "id": "ss", "name": "Sonam Sherpa", "role": "Spatial Agronomic Data Scientist", "org": "CIMMYT", "photo": "ss.jpg" },
+  { "id": "pp", "name": "Panneerselvam Peramaiyan", "role": "Cropping Systems Agronomist", "org": "IRRI", "photo": "pp.jpg" },
+  { "id": "mm", "name": "Maxwell Mkondiwa", "role": "Spatial Economist", "org": "CIMMYT", "photo": "mm.jpg" },
+  { "id": "hsn", "name": "Hari Sankar Nayak", "role": "Postdoctoral Associate", "org": "Cornell University & IRRI", "photo": "hsn.jpg" }
+]

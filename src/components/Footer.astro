@@ -1,0 +1,59 @@
+---
+import Logo from './Logo.astro';
+import Icon from './Icon.astro';
+import { SITE } from '@/config';
+import { url } from '@/lib/url';
+const year = new Date().getFullYear();
+const cols = [
+  { title: 'Explore', links: [
+    { label: 'About LCAS', href: '/about/' },
+    { label: 'Survey modules', href: '/modules/' },
+    { label: 'Datasets', href: '/datasets/' },
+    { label: 'Publications', href: '/publications/' },
+  ]},
+  { title: 'Work with the data', links: [
+    { label: 'R toolbox', href: '/toolbox/' },
+    { label: 'Sample report', href: '/toolbox/sample-report/' },
+    { label: 'Research resources', href: '/resources/' },
+    { label: 'XLSForm template', href: '/downloads/forms/standard-template.xlsx' },
+  ]},
+  { title: 'Community', links: [
+    { label: 'People', href: '/about/people/' },
+    { label: 'Contact us', href: '/contact/' },
+  ]},
+];
+---
+<footer class="relative mt-24 overflow-hidden bg-paddy-900 text-white/80">
+  <div class="bg-contours absolute inset-0 opacity-70" aria-hidden="true"></div>
+  <div class="container-site relative py-14 lg:py-16">
+    <div class="grid gap-10 lg:grid-cols-[1.4fr_2fr]">
+      <div class="max-w-sm">
+        <Logo light />
+        <p class="mt-5 text-[0.9375rem] leading-relaxed text-white/70">
+          Open survey tools and data for cost-effective, landscape-scale crop assessments in South Asia.
+        </p>
+        <div class="mt-6 flex gap-2">
+          <a href={SITE.github} class="grid size-10 place-items-center rounded-full bg-white/10 transition hover:bg-white/20" aria-label="GitHub"><Icon name="github" size={18} /></a>
+          <a href={SITE.twitter} class="grid size-10 place-items-center rounded-full bg-white/10 transition hover:bg-white/20" aria-label={`X (Twitter) ${SITE.twitterHandle}`}><Icon name="x" size={16} /></a>
+          <a href={`mailto:${SITE.email}`} class="grid size-10 place-items-center rounded-full bg-white/10 transition hover:bg-white/20" aria-label="Email"><Icon name="mail" size={18} /></a>
+        </div>
+      </div>
+      <div class="grid grid-cols-2 gap-8 sm:grid-cols-3">
+        {cols.map((col) => (
+          <div>
+            <h2 class="font-sans text-xs font-semibold uppercase tracking-[0.14em] text-gold-400">{col.title}</h2>
+            <ul class="mt-4 grid gap-2.5">
+              {col.links.map((l) => (
+                <li><a href={url(l.href)} class="text-[0.9375rem] text-white/75 transition hover:text-white">{l.label}</a></li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+    </div>
+    <div class="mt-12 flex flex-col gap-3 border-t border-white/10 pt-6 text-sm text-white/55 md:flex-row md:items-center md:justify-between">
+      <p>Developed under CSISA with support from the Bill &amp; Melinda Gates Foundation and USAID.</p>
+      <p>© {year} LCAS · <a href={SITE.githubRepo} class="underline-offset-2 hover:text-white hover:underline">Source on GitHub</a></p>
+    </div>
+  </div>
+</footer>

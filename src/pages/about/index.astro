@@ -1,0 +1,86 @@
+---
+import { Image } from 'astro:assets';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHeader from '@/components/PageHeader.astro';
+import Icon from '@/components/Icon.astro';
+import ecosystem from '@/assets/images/lcas-ecosystem.png';
+import { STATS } from '@/config';
+import { url } from '@/lib/url';
+
+const principles = [
+  { icon: 'clock', title: 'Short by design', text: 'A household interview never takes more than 45 minutes, so the most important variables can be collected cheaply across large areas.' },
+  { icon: 'land-plot', title: 'One plot, done well', text: 'Questions focus on the farmer’s largest plot. Data stays simple and wide-format, and easy for any analyst to use.' },
+  { icon: 'layers', title: 'Modular', text: 'Every module has a core set of questions plus optional extensions for specific crops or ecologies.' },
+  { icon: 'globe', title: 'Open & comparable', text: 'Standard variable names make surveys comparable across seasons, crops and countries, and anonymized data is shared openly.' },
+];
+const themes = ['Basic demographics', 'Landholding', 'Crop establishment', 'Fertilizers', 'Irrigation', 'Weeding', 'Pests and diseases', 'Socio-economics', 'Harvesting and yield', 'Greenhouse gases'];
+---
+<BaseLayout title="About" description="How the Landscape Crop Assessment Survey (LCAS) produces timely, actionable data on agricultural systems for decision-makers.">
+  <PageHeader
+    eyebrow="About LCAS"
+    title="Timely, actionable information about agricultural systems"
+    description="LCAS was developed to give decision-makers fast evidence on how farmers grow their crops. It was pioneered in South Asia under the Cereal Systems Initiative for South Asia (CSISA)."
+    crumbs={[{ label: 'About' }]}
+  />
+
+  <section class="container-site py-14 lg:py-20">
+    <div class="grid gap-12 lg:grid-cols-[1.2fr_1fr] lg:gap-16">
+      <div class="prose">
+        <p class="!text-xl !leading-relaxed text-ink">As of spring 2023, more than <strong>50,000 data points</strong> had been recorded, and <strong>25,012 records</strong> are publicly available.</p>
+        <p>LCAS is made of modules, one for each key aspect needed to characterize and analyze agricultural systems. Each module has a core set of survey questions and their variables, plus extensions that can be added for specific crops or ecologies.</p>
+        <p>Because surveys are short and standardized, teams can run them at landscape scale, repeat them across seasons, and pool data from different projects and countries.</p>
+      </div>
+      <dl class="grid grid-cols-2 gap-4 self-start">
+        {STATS.map((s) => (
+          <div class="card p-5">
+            <dt class="text-sm text-muted">{s.label}</dt>
+            <dd class="mt-1 font-display text-3xl font-semibold text-brand">{s.value}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+
+    <div class="mt-20">
+      <p class="eyebrow">Design principles</p>
+      <h2 class="mt-3 text-3xl font-semibold text-ink">What makes LCAS different</h2>
+      <div class="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        {principles.map((p) => (
+          <div class="card p-6">
+            <span class="icon-tile"><Icon name={p.icon} size={22} /></span>
+            <h3 class="mt-5 text-lg font-semibold text-ink">{p.title}</h3>
+            <p class="mt-2 text-[0.9375rem] leading-relaxed text-muted">{p.text}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+
+    <div class="mt-20 grid gap-10 lg:grid-cols-[1fr_1.4fr] lg:items-center">
+      <div>
+        <p class="eyebrow">What it covers</p>
+        <h2 class="mt-3 text-3xl font-semibold text-ink">Topics across the cropping season</h2>
+        <p class="mt-3 text-muted">More modules are in development and will be added as they are tested.</p>
+        <ul class="mt-6 flex flex-wrap gap-2">
+          {themes.map((t) => <li class="chip !px-3 !py-1.5 !text-sm">{t}</li>)}
+        </ul>
+        <a href={url('/modules/')} class="btn btn-brand mt-8">Browse all modules <Icon name="arrow-right" size={18} /></a>
+      </div>
+      <figure class="card overflow-hidden p-4">
+        <a href={ecosystem.src} target="_blank" rel="noopener" aria-label="Open the full-size LCAS ecosystem diagram">
+          <Image src={ecosystem} alt="Diagram of the LCAS ecosystem showing survey design, data collection, data management and analytics components" widths={[800, 1400, 2000]} sizes="(min-width: 1024px) 700px, 100vw" class="w-full rounded-xl bg-white" />
+        </a>
+        <figcaption class="mt-3 text-center text-sm text-muted">The components being developed for the LCAS system. Click to enlarge.</figcaption>
+      </figure>
+    </div>
+
+    <div class="mt-20 grid gap-5 md:grid-cols-2">
+      <a href={url('/about/people/')} class="card card-link group flex items-center gap-5 p-7">
+        <span class="icon-tile size-14"><Icon name="users" size={26} /></span>
+        <div><h3 class="text-xl font-semibold text-ink group-hover:text-brand">Meet the team</h3><p class="mt-1 text-muted">The coordinators and core developers behind LCAS.</p></div>
+      </a>
+      <a href={url('/publications/')} class="card card-link group flex items-center gap-5 p-7">
+        <span class="icon-tile size-14"><Icon name="book-open" size={26} /></span>
+        <div><h3 class="text-xl font-semibold text-ink group-hover:text-brand">Read the research</h3><p class="mt-1 text-muted">Peer-reviewed papers and documentation using LCAS data.</p></div>
+      </a>
+    </div>
+  </section>
+</BaseLayout>

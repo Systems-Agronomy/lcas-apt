@@ -1,0 +1,106 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHeader from '@/components/PageHeader.astro';
+import Icon from '@/components/Icon.astro';
+import CopyButton from '@/components/CopyButton.astro';
+import { url } from '@/lib/url';
+
+const datasets = (await getCollection('datasets')).sort((a, b) => b.data.year - a.data.year);
+const crops = [...new Set(datasets.map((d) => d.data.crop))];
+const countries = [...new Set(datasets.map((d) => d.data.country))];
+const cropIcon: Record<string, string> = { Rice: 'wheat', Wheat: 'wheat', Lentil: 'bean' };
+const citation = 'Ajay, A. et al. (2022). Large-scale data of crop production practices applied by farmers on their largest rice plot during 2018 in eight Indian states. CIMMYT Research Data & Software Repository Network. https://hdl.handle.net/11529/10548656';
+---
+<BaseLayout title="Datasets" description="Download harmonized LCAS data and find every published LCAS survey from India and Nepal.">
+  <PageHeader
+    eyebrow="Open data"
+    title="Datasets"
+    description="LCAS has been deployed many times across India, Nepal and Bangladesh. Most surveys are published on the CIMMYT Dataverse. For convenience, we also host a harmonized dataset you can download directly."
+    crumbs={[{ label: 'Datasets' }]}
+  />
+
+  <section class="container-site py-12 lg:py-16">
+    <!-- Featured harmonized dataset -->
+    <div class="relative overflow-hidden rounded-[1.5rem] bg-paddy-800 p-7 text-white sm:p-10">
+      <div class="bg-contours absolute inset-0" aria-hidden="true"></div>
+      <div class="relative grid gap-8 lg:grid-cols-[1.5fr_1fr] lg:items-center">
+        <div>
+          <span class="inline-flex items-center gap-1.5 rounded-full bg-gold-500 px-3 py-1 text-xs font-bold uppercase tracking-wider text-paddy-950"><Icon name="star" size={13} /> Harmonized</span>
+          <h2 class="mt-4 text-3xl font-semibold leading-tight">Harmonized LCAS dataset</h2>
+          <p class="mt-3 max-w-xl leading-relaxed text-white/75">All variables renamed to the LCAS standard, ready for analysis with the R toolbox. It currently contains the India rice surveys of 2017 and 2018. More surveys will be added.</p>
+          <dl class="mt-6 flex flex-wrap gap-x-8 gap-y-3 text-sm">
+            <div><dt class="text-white/60">Coverage</dt><dd class="font-semibold">India · Rice · 2017–2018</dd></div>
+            <div><dt class="text-white/60">Format</dt><dd class="font-semibold">CSV · 23 MB</dd></div>
+            <div><dt class="text-white/60">Variables</dt><dd class="font-semibold">Standard LCAS names</dd></div>
+          </dl>
+        </div>
+        <div class="flex flex-col gap-3 lg:items-end">
+          <a href={url('/downloads/data/lcas_harmonized_india_rice_2017_2018.csv')} download class="btn btn-accent w-full sm:w-auto"><Icon name="download" size={18} /> Download CSV</a>
+          <a href={url('/downloads/data/dictionary_with_questions.csv')} download class="btn btn-on-dark w-full sm:w-auto"><Icon name="book-open" size={18} /> Variable dictionary (CSV)</a>
+          <a href={url('/downloads/data/dictionary_with_questions.xlsx')} download class="text-sm font-medium text-white/70 underline-offset-2 hover:text-white hover:underline">Dictionary as Excel</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Individual datasets -->
+    <div class="mt-16 flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
+      <div>
+        <p class="eyebrow">Published surveys</p>
+        <h2 class="mt-3 text-3xl font-semibold text-ink">Individual datasets</h2>
+        <p class="mt-2 text-muted">Each survey is hosted on the CIMMYT Dataverse with full documentation.</p>
+      </div>
+      <div class="flex flex-wrap gap-2" role="group" aria-label="Filter datasets">
+        <button type="button" class="filter-chip" data-ds-filter="all" aria-pressed="true">All</button>
+        {crops.map((c) => <button type="button" class="filter-chip" data-ds-filter={`crop:${c}`} aria-pressed="false">{c}</button>)}
+        {countries.map((c) => <button type="button" class="filter-chip" data-ds-filter={`country:${c}`} aria-pressed="false">{c}</button>)}
+      </div>
+    </div>
+
+    <ul class="mt-8 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+      {datasets.map((d) => (
+        <li data-ds data-crop={d.data.crop} data-country={d.data.country}>
+          <article class="card card-link relative flex h-full flex-col p-6">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="chip"><Icon name={cropIcon[d.data.crop] ?? 'sprout'} size={13} /> {d.data.crop}</span>
+              <span class="chip !bg-surface-2 !text-ink-soft"><Icon name="map-pin" size={13} /> {d.data.country}</span>
+              <span class="ml-auto text-sm font-semibold text-muted">{d.data.year}</span>
+            </div>
+            <h3 class="mt-4 flex-1 font-display text-lg font-semibold leading-snug text-ink">
+              <a href={d.data.url} target="_blank" rel="noopener" class="after:absolute after:inset-0">{d.data.title}</a>
+            </h3>
+            <p class="mt-3 text-sm text-muted">{d.data.authors} · {d.data.season}</p>
+            <span class="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-brand">View on Dataverse <Icon name="arrow-up-right" size={15} /></span>
+          </article>
+        </li>
+      ))}
+    </ul>
+
+    <!-- Citation + licence -->
+    <div class="mt-16 grid gap-5 lg:grid-cols-[1.6fr_1fr]">
+      <div class="card min-w-0 p-6 sm:p-8">
+        <div class="flex items-center justify-between gap-4">
+          <h2 class="flex items-center gap-2 text-xl font-semibold text-ink"><Icon name="quote" size={20} class="text-gold-600" /> How to cite</h2>
+          <CopyButton text={citation} />
+        </div>
+        <p class="mt-3 text-sm text-muted">Please cite the individual dataset you use. For example:</p>
+        <p class="mt-4 break-words rounded-xl border border-line bg-surface-2 p-4 font-mono text-[0.8125rem] leading-relaxed text-ink-soft">{citation}</p>
+      </div>
+      <div class="card min-w-0 p-6 sm:p-8">
+        <h2 class="flex items-center gap-2 text-xl font-semibold text-ink"><Icon name="shield-check" size={20} class="text-paddy-500" /> Privacy first</h2>
+        <p class="mt-3 text-[0.9375rem] leading-relaxed text-muted">Public LCAS data is anonymized: personal identifiers are removed and GPS points are offset, so the data stays useful for spatial analysis without identifying farmers or fields.</p>
+        <a href={url('/toolbox/data-cleaning/#anonymization')} class="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-brand">How we anonymize <Icon name="arrow-right" size={16} /></a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  const chips = document.querySelectorAll<HTMLButtonElement>('[data-ds-filter]');
+  const cards = document.querySelectorAll<HTMLElement>('[data-ds]');
+  chips.forEach((chip) => chip.addEventListener('click', () => {
+    const [key, val] = chip.dataset.dsFilter!.split(':');
+    chips.forEach((c) => c.setAttribute('aria-pressed', String(c === chip)));
+    cards.forEach((card) => (card.hidden = key !== 'all' && card.dataset[key] !== val));
+  }));
+</script>

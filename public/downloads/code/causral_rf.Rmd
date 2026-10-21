@@ -1,0 +1,311 @@
+---
+title: "Causal RF"
+output: 
+  html_document: 
+    toc: yes
+    number_sections: yes
+    code_folding_show: yes
+    keep_md: yes
+#format: html
+#minimal: true
+#self-contained: true
+author: LCAS Team
+editor: visual
+#toc-location: left
+---
+
+# Introduction
+
+In this notebook, I use a causal machine learning estimator, i.e., multi-armed causal random forest with augmented inverse propensity score weights (Athey et al 2019), to estimate conditional average treatment effects (CATES) for agronomic practices. These CATEs are estimated for each individual farm thereby providing personalized estimates of the potential effectiveness of the practices.
+
+We then use a debiased robust estimator in a policy tree optimization (Athey and Wager 2021) to generate optimal recommendations in the form of agronomic practices that maximize potential yield gains.
+
+We use weed management as an exemplar on how to use causal random forest estimator and policy tree algorithm in generating individual specific recommendations.
+
+# Loading dataset
+
+We first load the data
+
+```{r,warning=FALSE, message=FALSE}
+# RICE -------------------------------------------------------------------------
+## Load packages ---------------------------------------------------------------
+library(raster)
+library(sf)
+library(data.table)
+library(exactextractr)
+library(terra)
+library(rgdal)
+library(geodata)
+library(ncdf4)
+library(raster)
+library(sf)
+library(data.table)
+library(exactextractr)
+library(terra)
+library(rgdal)
+library(ggplot2)
+library(geodata)
+library(stars)
+library(tmap)
+library(tmaptools)
+library(DiagrammeR)
+
+# import data
+library(rio)
+Rice2018_LDS_herb=read.csv("../data/india_rice_17_18.csv")
+
+# Clean and remove characters in herbicide name
+Rice2018_LDS_herb$herbicide_name_1_revised=gsub("([^A-Za-z0-9 ])+","", Rice2018_LDS_herb$herbicide_name.1)
+
+Rice2018_LDS_herb$herbicide_name_1_revised=as.character(Rice2018_LDS_herb$herbicide_name_1_revised)
+
+Rice2018_LDS_herb$herbicide_name_1_revised[Rice2018_LDS_herb$herbicide_name_1_revised==""]="No herbicide"
+
+Rice2018_LDS_herb$herbicide_name_1_revised[Rice2018_LDS_herb$herbicide_name_1_revised=="2 4D"]="24D"
+
+table_herbicide=sort(xtabs(~Rice2018_LDS_herb$herbicide_name_1_revised))
+
+#table_herbicide
+
+## 
+table(Rice2018_LDS_herb$herbicide_times_applied)
+
+Rice2018_LDS_herb$herbicide_times_applied_dum[Rice2018_LDS_herb$herbicide_times_applied%in%c(1,2,3)]=1
+
+Rice2018_LDS_herb$herbicide_times_applied_dum[Rice2018_LDS_herb$herbicide_times_applied%in%c(0)]=0
+
+table(Rice2018_LDS_herb$manual_weeding_times)
+
+Rice2018_LDS_herb$manual_weeding_times_dum[Rice2018_LDS_herb$manual_weeding_times%in%c(1,2,3)]=1
+
+Rice2018_LDS_herb$manual_weeding_times_dum[Rice2018_LDS_herb$manual_weeding_times%in%c(0)]=0
+
+table(Rice2018_LDS_herb$manual_weeding_times_dum,Rice2018_LDS_herb$herbicide_times_applied_dum)
+
+Rice2018_LDS_herb$manual_weeding_times_dum_cat[Rice2018_LDS_herb$manual_weeding_times_dum==1]="Manual"
+Rice2018_LDS_herb$manual_weeding_times_dum_cat[Rice2018_LDS_herb$manual_weeding_times_dum==0]="No manual"
+
+
+
+Rice2018_LDS_herb=subset(Rice2018_LDS_herb,Rice2018_LDS_herb$herbicide_name_1_revised%in%c("Oxadiargyl","Pyrazosulfuron","Bispyribac sodium  Oxadiargyl","Butachlor",
+                                                                                 "24D","Pretilachlor","Bispyribac Sodium","No herbicide"))
+
+
+Rice2018_LDS_herb$herb_manual_treatment=paste(Rice2018_LDS_herb$manual_weeding_times_dum_cat,Rice2018_LDS_herb$herbicide_name_1_revised,sep="_")
+
+Rice2018_LDS_herb=subset(Rice2018_LDS_herb,!(Rice2018_LDS_herb$herb_manual_treatment%in%c("NA_Bispyribac Sodium","NA_No herbicide","No manual_Bispyribac sodium  Oxadiargyl","No manual_Oxadiargyl","No manual_Pyrazosulfuron")))
+
+table(Rice2018_LDS_herb$herb_manual_treatment)
+
+
+# Compute control variables
+Rice2018_LDS_herb$weed_density_num[Rice2018_LDS_herb$weed_density=="None"]=1
+Rice2018_LDS_herb$weed_density_num[Rice2018_LDS_herb$weed_density=="Low"]=2
+Rice2018_LDS_herb$weed_density_num[Rice2018_LDS_herb$weed_density=="Medium"]=3
+Rice2018_LDS_herb$weed_density_num[Rice2018_LDS_herb$weed_density=="High"]=4
+
+Rice2018_LDS_herb$insect_severity_num[Rice2018_LDS_herb$insect_severity=="None"]=1
+Rice2018_LDS_herb$insect_severity_num[Rice2018_LDS_herb$insect_severity=="Low"]=2
+Rice2018_LDS_herb$insect_severity_num[Rice2018_LDS_herb$insect_severity=="Medium"]=3
+Rice2018_LDS_herb$insect_severity_num[Rice2018_LDS_herb$insect_severity=="High"]=4
+
+Rice2018_LDS_herb$disease_severity_num[Rice2018_LDS_herb$disease_severity=="None"]=1
+Rice2018_LDS_herb$disease_severity_num[Rice2018_LDS_herb$disease_severity=="Low"]=2
+Rice2018_LDS_herb$disease_severity_num[Rice2018_LDS_herb$disease_severity=="Medium"]=3
+Rice2018_LDS_herb$disease_severity_num[Rice2018_LDS_herb$disease_severity=="High"]=4
+
+Rice2018_LDS_herb$flood_severity_num[Rice2018_LDS_herb$flood_severity=="None"]=1
+Rice2018_LDS_herb$flood_severity_num[Rice2018_LDS_herb$flood_severity=="Low"]=2
+Rice2018_LDS_herb$flood_severity_num[Rice2018_LDS_herb$flood_severity=="Medium"]=3
+Rice2018_LDS_herb$flood_severity_num[Rice2018_LDS_herb$flood_severity=="High"]=4
+
+Rice2018_LDS_herb$drought_severity_num[Rice2018_LDS_herb$drought_severity=="None"]=1
+Rice2018_LDS_herb$drought_severity_num[Rice2018_LDS_herb$drought_severity=="Low"]=2
+Rice2018_LDS_herb$drought_severity_num[Rice2018_LDS_herb$drought_severity=="Medium"]=3
+Rice2018_LDS_herb$drought_severity_num[Rice2018_LDS_herb$drought_severity=="High"]=4
+
+
+```
+
+# Descriptive statistics and graphics
+
+```{r,warning=FALSE, message=FALSE}
+
+# Table 1 descriptives table
+
+library(fBasics)
+summ_stats <- fBasics::basicStats(Rice2018_LDS_herb[,c("ton_per_hc","irrigation_times","herbicide_times_applied_dum","manual_weeding_times_dum","market_distance","longitude","latitude")])
+summ_stats <- as.data.frame(t(summ_stats))
+
+# Rename some of the columns for convenience
+library(dplyr)
+summ_stats <- summ_stats[c("Mean", "Stdev", "Minimum", "1. Quartile", "Median",  "3. Quartile", "Maximum")] %>% 
+  rename("Lower quartile" = '1. Quartile', "Upper quartile"= "3. Quartile")
+
+summ_stats
+
+
+```
+
+To understand the extent of herbicide use, the figure show the number of farmers using different weed management practices.
+
+```{r,warning=FALSE, message=FALSE}
+# Bar graphs showing percentage of farmers adopting these practices
+
+library(tidyverse)
+library(ggplot2)
+
+bar_chart=function(dat,var){
+  dat|>
+    drop_na({{var}})|>
+    mutate({{var}}:=factor({{var}})|>fct_infreq())|>
+    ggplot()+
+    geom_bar(aes(y={{var}}),fill="dodgerblue4")+
+    theme_minimal(base_size = 16)
+  
+}
+
+herb_plot=bar_chart(Rice2018_LDS_herb,herb_manual_treatment)+labs(y="herb_manual_treatment")
+herb_plot
+
+#ggsave("figures/herb_plot.png",dpi=300)
+
+```
+
+## Mean comparisons
+
+Before diving into the causal random forest model, one needs to conduct the conventional mean comparison.
+
+```{r,warning=FALSE, message=FALSE}
+library(ggpubr)
+Herb_Options_Errorplot=
+  Rice2018_LDS_herb%>% 
+  drop_na(herb_manual_treatment) %>%
+  ggerrorplot(x = "herb_manual_treatment", y = "ton_per_hc",add = "mean", error.plot = "errorbar", color="steelblue", ggtheme=theme_bw())+
+  labs(x="Manual_hercide treatment",y="Rice yield (t/ha)")+
+  theme_minimal(base_size = 16)+coord_flip()
+
+Herb_Options_Errorplot
+#ggsave("figures/Herb_Options_Errorplot.png",dpi=300)
+
+
+```
+
+# Causal Random Forest and Policy Learning
+
+## Causal random forest
+
+```{r,warning=FALSE, message=FALSE}
+library(grf)
+library(policytree)
+
+# Subset to few options for exposition purposes
+
+Rice2018_LDS_herb=subset(Rice2018_LDS_herb,Rice2018_LDS_herb$herb_manual_treatment%in%c("Manual_No herbicide","Manual_Bispyribac Sodium","Manual_Bispyribac sodium  Oxadiargyl","Manual_Oxadiargyl","Manual_Pretilachlor"))
+
+Rice2018_LDS_herb$herb_manual_treatment=ordered(Rice2018_LDS_herb$herb_manual_treatment, levels=c("Manual_No herbicide","Manual_Bispyribac Sodium","Manual_Bispyribac sodium  Oxadiargyl","Manual_Oxadiargyl","Manual_Pretilachlor"))
+
+Rice2018_LDS_herb=subset(Rice2018_LDS_herb, select=c("ton_per_hc","herb_manual_treatment","irrigation_times","herbicide_times_applied_dum","manual_weeding_times_dum","market_distance","weed_density_num","insect_severity_num","flood_severity_num","drought_severity_num","longitude","latitude"))
+
+
+library(tidyr)
+Rice2018_LDS_herb=Rice2018_LDS_herb %>% drop_na()
+
+
+Y_cf_herb=as.vector(Rice2018_LDS_herb$ton_per_hc)
+
+## Causal random forest -----------------
+
+X_cf_herb=subset(Rice2018_LDS_herb, select=c("irrigation_times","market_distance","weed_density_num","insect_severity_num","flood_severity_num","drought_severity_num","longitude","longitude","latitude"))
+
+
+W_cf_herb <- as.factor(Rice2018_LDS_herb$herb_manual_treatment)
+
+W.multi_herb.forest <- probability_forest(X_cf_herb, W_cf_herb,
+  equalize.cluster.weights = FALSE,
+  seed = 2
+)
+W.hat.multi.all_herb <- predict(W.multi_herb.forest, estimate.variance = TRUE)$predictions
+
+
+
+Y.multi_herb.forest <- regression_forest(X_cf_herb, Y_cf_herb,
+  equalize.cluster.weights = FALSE,
+  seed = 2
+)
+
+print(Y.multi_herb.forest)
+varimp.multi_herb <- variable_importance(Y.multi_herb.forest)
+Y.hat.multi.all_herb <- predict(Y.multi_herb.forest, estimate.variance = TRUE)$predictions
+
+
+
+
+multi_herb.forest <- multi_arm_causal_forest(X = X_cf_herb, Y = Y_cf_herb, W = W_cf_herb ,W.hat=W.hat.multi.all_herb,Y.hat=Y.hat.multi.all_herb,seed=2) 
+
+varimp.multi_herb_cf <- variable_importance(multi_herb.forest)
+
+multi_herb_ate=average_treatment_effect(multi_herb.forest, method="AIPW")
+multi_herb_ate
+
+varimp.multi_herb_cf <- variable_importance(multi_herb.forest)
+vars_herb=c("irrigation_times","market_distance","weed_density_num","insect_severity_num","flood_severity_num","drought_severity_num","longitude","latitude")
+
+## variable importance plot ----------------------------------------------------
+varimpvars_herb=as.data.frame(cbind(varimp.multi_herb_cf,vars_herb))
+names(varimpvars_herb)[1]="Variableimportance_herb"
+varimpvars_herb$Variableimportance_herb=formatC(varimpvars_herb$Variableimportance_herb, digits = 2, format = "f")
+varimpvars_herb$Variableimportance_herb=as.numeric(varimpvars_herb$Variableimportance_herb)
+varimpplotRF_herb=ggplot(varimpvars_herb,aes(x=reorder(vars_herb,Variableimportance_herb),y=Variableimportance_herb))+
+   geom_jitter(color="steelblue")+
+   coord_flip()+
+   labs(x="Variables",y="Variable importance")
+ previous_theme <- theme_set(theme_bw(base_size = 16))
+ varimpplotRF_herb
+ #ggsave("figures/varimpplotRF_herb.png",dpi=300)
+
+ 
+ 
+```
+
+## Policy learning
+
+```{r, warning=FALSE, message=FALSE}
+# Policy tree --------------------------------------
+DR.scores_herb <- double_robust_scores(multi_herb.forest)
+
+tr_herb <- policy_tree(X_cf_herb, DR.scores_herb, depth = 2) 
+tr_herb
+tr1.plot <- plot(tr_herb)
+
+
+tr_herb3 <- hybrid_policy_tree(X_cf_herb, DR.scores_herb, depth = 3) 
+tr_herb3
+tr3.plot <- plot(tr_herb3)
+
+tr_herb4 <- hybrid_policy_tree(X_cf_herb, DR.scores_herb, depth = 4) 
+tr_herb4
+tr4.plot <- plot(tr_herb4)
+
+tr_assignment_herb=Rice2018_LDS_herb
+
+tr_assignment_herb$depth2 <- predict(tr_herb, X_cf_herb)
+table(tr_assignment_herb$depth2)
+tr_assignment_herb$depth3 <- predict(tr_herb3, X_cf_herb)
+table(tr_assignment_herb$depth3)
+tr_assignment_herb$depth4 <- predict(tr_herb4, X_cf_herb)
+table(tr_assignment_herb$depth4)
+
+
+
+# Saving a plot in a vectorized SVG format can be done with the `DiagrammeRsvg` package. install.packages("DiagrammeRsvg")
+
+cat(DiagrammeRsvg::export_svg(tr1.plot), file = 'plot1.svg')
+cat(DiagrammeRsvg::export_svg(tr3.plot), file = 'plot2.svg')
+cat(DiagrammeRsvg::export_svg(tr4.plot), file = 'plot3.svg')
+```
+
+![](plot1.svg)
+![](plot2.svg)
+![](plot3.svg)
+[![](plot3.svg)](plot3.svg)

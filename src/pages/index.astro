@@ -1,0 +1,211 @@
+---
+import { Image } from 'astro:assets';
+import { getCollection } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Icon from '@/components/Icon.astro';
+import PartnerWall from '@/components/PartnerWall.astro';
+import PublicationCard from '@/components/PublicationCard.astro';
+import hero from '@/assets/images/hero-field.jpg';
+import { SITE, STATS, MODULE_CATEGORIES } from '@/config';
+import { url } from '@/lib/url';
+
+const modules = (await getCollection('modules')).sort((a, b) => a.data.order - b.data.order);
+const datasets = await getCollection('datasets');
+const publications = (await getCollection('publications'))
+  .filter((p) => p.data.type !== 'documentation')
+  .sort((a, b) => b.data.year - a.data.year)
+  .slice(0, 3);
+
+const steps = [
+  { icon: 'clipboard-list', title: 'Design', text: 'Pick the modules you need and build one short XLSForm.' },
+  { icon: 'tablet', title: 'Collect', text: 'Enumerators interview farmers in under 45 minutes on ODK or Kobo.' },
+  { icon: 'sparkles', title: 'Clean & analyze', text: 'Standardize, anonymize and enrich the data with the R toolbox.' },
+  { icon: 'chart-column', title: 'Decide', text: 'Turn landscape-scale evidence into better advice and policy.' },
+];
+
+const features = [
+  {
+    icon: 'layers', href: '/modules/', title: 'Survey modules',
+    text: `${modules.length} ready-to-deploy XLSForm modules covering everything from crop establishment to greenhouse gases.`,
+    cta: 'Browse modules',
+  },
+  {
+    icon: 'database', href: '/datasets/', title: 'Open datasets',
+    text: `A harmonized download plus ${datasets.length} published surveys from India and Nepal on rice, wheat and lentil.`,
+    cta: 'Get the data',
+  },
+  {
+    icon: 'code', href: '/toolbox/', title: 'R toolbox',
+    text: 'Step-by-step R scripts to import, clean, anonymize, reshape and report on LCAS data.',
+    cta: 'Start the workflow',
+  },
+];
+---
+<BaseLayout description={SITE.description}>
+  <!-- HERO -->
+  <section class="relative isolate overflow-hidden bg-paddy-950">
+    <Image
+      src={hero}
+      alt="A group of women farmers standing together in a green rice field, raising joined hands"
+      width={2400}
+      widths={[640, 1024, 1600, 2400]}
+      quality={72}
+      sizes="100vw"
+      loading="eager"
+      fetchpriority="high"
+      class="absolute inset-0 -z-10 h-full w-full object-cover object-[50%_35%]"
+    />
+    <div class="absolute inset-0 -z-10 bg-gradient-to-r from-paddy-950/95 via-paddy-900/80 to-paddy-900/25" aria-hidden="true"></div>
+    <div class="absolute inset-x-0 bottom-0 -z-10 h-40 bg-gradient-to-t from-paddy-950/70 to-transparent" aria-hidden="true"></div>
+
+    <div class="container-site pb-36 pt-20 sm:pt-28 lg:pb-44 lg:pt-36">
+      <div class="max-w-2xl" data-reveal>
+        <p class="mb-6 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3.5 py-1.5 text-xs font-semibold uppercase tracking-[0.14em] text-gold-300 backdrop-blur">
+          <Icon name="sprout" size={15} /> Open survey system · South Asia
+        </p>
+        <h1 class="text-[2.6rem] font-semibold leading-[1.05] text-white sm:text-6xl lg:text-7xl">
+          Better crop decisions, <span class="italic text-gold-400">from field to landscape.</span>
+        </h1>
+        <p class="mt-6 max-w-xl text-lg leading-relaxed text-white/80 sm:text-xl">
+          The Landscape Crop Assessment Survey gives researchers and decision-makers fast, affordable and comparable data on how smallholders grow their crops.
+        </p>
+        <div class="mt-9 flex flex-wrap gap-3">
+          <a href={url('/datasets/')} class="btn btn-accent">Explore datasets <Icon name="arrow-right" size={18} /></a>
+          <a href={url('/modules/')} class="btn btn-on-dark">Read the documentation</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STATS -->
+  <section class="container-site relative z-10 -mt-20 lg:-mt-24" aria-label="LCAS in numbers">
+    <dl class="card grid grid-cols-2 divide-line overflow-hidden lg:grid-cols-4 lg:divide-x" data-reveal>
+      {STATS.map((s, i) => (
+        <div class:list={['px-5 py-6 sm:px-8 sm:py-8', i < 2 && 'border-b border-line lg:border-b-0', i % 2 === 0 && 'border-r border-line lg:border-r-0']}>
+          <dt class="text-sm font-medium text-muted">{s.label}</dt>
+          <dd class="mt-1.5 font-display text-3xl font-semibold text-brand sm:text-4xl">{s.value}</dd>
+        </div>
+      ))}
+    </dl>
+  </section>
+
+  <!-- WHAT IS LCAS -->
+  <section class="container-site py-20 lg:py-28">
+    <div class="grid items-start gap-12 lg:grid-cols-[1fr_1.15fr] lg:gap-20">
+      <div data-reveal>
+        <p class="eyebrow">What is LCAS?</p>
+        <h2 class="mt-4 text-3xl font-semibold leading-tight text-ink sm:text-4xl">Big data on small farms, without the big survey budget.</h2>
+        <p class="mt-5 text-lg leading-relaxed text-muted">
+          LCAS was pioneered under the Cereal Systems Initiative for South Asia (CSISA). It is a modular household survey focused on the farmer's largest plot. A core set of questions keeps every interview under 45 minutes, so teams can cover whole landscapes and compare results across seasons, crops and countries.
+        </p>
+        <a href={url('/about/')} class="mt-7 inline-flex items-center gap-2 font-semibold text-brand hover:gap-3 transition-all">
+          Learn how LCAS works <Icon name="arrow-right" size={18} />
+        </a>
+      </div>
+      <ol class="relative grid gap-4 sm:grid-cols-2">
+        {steps.map((s, i) => (
+          <li class="card relative p-6" data-reveal style={`transition-delay:${i * 80}ms`}>
+            <div class="flex items-center justify-between">
+              <span class="icon-tile"><Icon name={s.icon} size={22} /></span>
+              <span class="font-display text-4xl font-semibold text-line">0{i + 1}</span>
+            </div>
+            <h3 class="mt-5 text-xl font-semibold text-ink">{s.title}</h3>
+            <p class="mt-2 text-[0.9375rem] leading-relaxed text-muted">{s.text}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <!-- FEATURES -->
+  <section class="relative overflow-hidden bg-paddy-800 py-20 text-white lg:py-28">
+    <div class="bg-contours absolute inset-0" aria-hidden="true"></div>
+    <div class="container-site relative">
+      <div class="max-w-2xl" data-reveal>
+        <p class="eyebrow !text-gold-300">Everything in one place</p>
+        <h2 class="mt-4 text-3xl font-semibold leading-tight sm:text-4xl">From questionnaire to analysis</h2>
+        <p class="mt-4 text-lg text-white/75">Use the pieces you need: deploy the survey, download the data, or reuse the analysis pipeline.</p>
+      </div>
+      <div class="mt-12 grid gap-5 md:grid-cols-3">
+        {features.map((f, i) => (
+          <a href={url(f.href)} class="group flex flex-col rounded-[1.25rem] border border-white/12 bg-white/[0.06] p-7 backdrop-blur transition hover:-translate-y-1 hover:border-gold-400/60 hover:bg-white/[0.1]" data-reveal style={`transition-delay:${i * 80}ms`}>
+            <span class="grid size-12 place-items-center rounded-2xl bg-gold-500 text-paddy-950"><Icon name={f.icon} size={24} /></span>
+            <h3 class="mt-6 text-2xl font-semibold">{f.title}</h3>
+            <p class="mt-3 flex-1 leading-relaxed text-white/75">{f.text}</p>
+            <span class="mt-6 inline-flex items-center gap-2 font-semibold text-gold-300 transition-all group-hover:gap-3">{f.cta} <Icon name="arrow-right" size={18} /></span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- MODULE OVERVIEW -->
+  <section class="container-site py-20 lg:py-28">
+    <div class="flex flex-col gap-6 md:flex-row md:items-end md:justify-between" data-reveal>
+      <div class="max-w-2xl">
+        <p class="eyebrow">Survey modules</p>
+        <h2 class="mt-4 text-3xl font-semibold leading-tight text-ink sm:text-4xl">Build a survey from {modules.length} tested modules</h2>
+        <p class="mt-4 text-lg text-muted">Each module is a downloadable XLSForm with documented variables, choices and skip logic.</p>
+      </div>
+      <a href={url('/modules/')} class="btn btn-ghost self-start md:self-auto">All modules <Icon name="arrow-right" size={18} /></a>
+    </div>
+    <div class="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+      {MODULE_CATEGORIES.map((cat, i) => (
+        <div class="card p-6" data-reveal style={`transition-delay:${i * 60}ms`}>
+          <h3 class="font-sans text-xs font-semibold uppercase tracking-[0.12em] text-muted">{cat.label}</h3>
+          <ul class="mt-4 grid gap-1">
+            {modules.filter((m) => m.data.category === cat.id).map((m) => (
+              <li>
+                <a href={url(`/modules/${m.id}/`)} class="group -mx-2 flex items-center gap-3 rounded-xl px-2 py-2 transition hover:bg-tint">
+                  <span class="grid size-8 shrink-0 place-items-center rounded-lg bg-surface-2 text-paddy-600 transition group-hover:bg-surface dark:text-leaf-400"><Icon name={m.data.icon} size={17} /></span>
+                  <span class="text-[0.9375rem] font-medium leading-snug text-ink-soft group-hover:text-brand">{m.data.title}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <!-- PUBLICATIONS -->
+  <section class="border-y border-line bg-surface-2/60 py-20 lg:py-24">
+    <div class="container-site">
+      <div class="flex flex-col gap-6 md:flex-row md:items-end md:justify-between" data-reveal>
+        <div class="max-w-2xl">
+          <p class="eyebrow">Research</p>
+          <h2 class="mt-4 text-3xl font-semibold leading-tight text-ink sm:text-4xl">Evidence built on LCAS data</h2>
+        </div>
+        <a href={url('/publications/')} class="btn btn-ghost self-start md:self-auto">All publications <Icon name="arrow-right" size={18} /></a>
+      </div>
+      <div class="mt-10 grid gap-5 md:grid-cols-3">
+        {publications.map((p) => <PublicationCard pub={p.data} />)}
+      </div>
+    </div>
+  </section>
+
+  <!-- PARTNERS -->
+  <section class="container-site py-20 lg:py-24" aria-labelledby="partners-title">
+    <div class="mx-auto max-w-2xl text-center" data-reveal>
+      <p class="eyebrow justify-center">Partners</p>
+      <h2 id="partners-title" class="mt-4 text-3xl font-semibold text-ink">Built together</h2>
+      <p class="mt-4 text-muted">We thank all collaborators who contributed to the LCAS system.</p>
+    </div>
+    <div class="mt-12"><PartnerWall /></div>
+  </section>
+
+  <!-- CTA -->
+  <section class="container-site">
+    <div class="relative overflow-hidden rounded-[1.75rem] bg-gold-500 px-6 py-12 sm:px-12 lg:flex lg:items-center lg:justify-between lg:gap-10 lg:py-14" data-reveal>
+      <div class="bg-contours-ink absolute inset-0 opacity-80" aria-hidden="true"></div>
+      <div class="relative max-w-xl">
+        <h2 class="text-3xl font-semibold leading-tight text-paddy-950 sm:text-4xl">Planning a survey in your landscape?</h2>
+        <p class="mt-3 text-lg text-paddy-900/80">We would love to hear from you, whether you want to deploy LCAS, reuse the data or contribute a module.</p>
+      </div>
+      <div class="relative mt-8 flex flex-wrap gap-3 lg:mt-0 lg:shrink-0">
+        <a href={url('/contact/')} class="btn bg-paddy-900 text-white hover:bg-paddy-800">Get in touch <Icon name="mail" size={18} /></a>
+        <a href={url('/downloads/forms/standard-template.xlsx')} class="btn border-[1.5px] border-paddy-900/30 text-paddy-950 hover:border-paddy-900">Download the template</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

@@ -1,0 +1,38 @@
+---
+import { url } from '@/lib/url';
+import Icon from './Icon.astro';
+interface Crumb { label: string; href?: string }
+interface Props {
+  title: string;
+  eyebrow?: string;
+  description?: string;
+  crumbs?: Crumb[];
+  narrow?: boolean;
+}
+const { title, eyebrow, description, crumbs = [], narrow = false } = Astro.props;
+---
+<section class="relative overflow-hidden border-b border-line bg-surface-2/60">
+  <div class="bg-contours-ink absolute inset-0" aria-hidden="true"></div>
+  <div class="absolute -right-24 -top-24 size-72 rounded-full bg-gold-300/20 blur-3xl" aria-hidden="true"></div>
+  <div class="container-site relative py-12 lg:py-16">
+    {crumbs.length > 0 && (
+      <nav aria-label="Breadcrumb" class="mb-6">
+        <ol class="flex flex-wrap items-center gap-1.5 text-sm text-muted">
+          <li><a href={url('/')} class="hover:text-brand">Home</a></li>
+          {crumbs.map((c) => (
+            <li class="flex items-center gap-1.5">
+              <Icon name="chevron-right" size={14} class="opacity-60" />
+              {c.href ? <a href={url(c.href)} class="hover:text-brand">{c.label}</a> : <span aria-current="page" class="text-ink-soft">{c.label}</span>}
+            </li>
+          ))}
+        </ol>
+      </nav>
+    )}
+    <div class:list={[narrow ? 'max-w-3xl' : 'max-w-4xl']}>
+      {eyebrow && <p class="eyebrow mb-4">{eyebrow}</p>}
+      <h1 class="text-4xl font-semibold leading-[1.1] text-ink sm:text-5xl">{title}</h1>
+      {description && <p class="mt-5 max-w-2xl text-lg leading-relaxed text-muted">{description}</p>}
+      <slot />
+    </div>
+  </div>
+</section>

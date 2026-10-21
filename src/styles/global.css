@@ -1,0 +1,281 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/fraunces';
+@import '@fontsource-variable/inter';
+@import '@fontsource/jetbrains-mono/400.css';
+@import './prose.css';
+@import './survey.css';
+
+/* Dark mode is driven by [data-theme] on <html> (set before paint in BaseLayout). */
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
+/* ------------------------------------------------------------------
+   Design tokens — "Field to data"
+   Raw palette (static) + semantic tokens (switch in dark mode)
+------------------------------------------------------------------- */
+@theme {
+  --font-display: 'Fraunces Variable', Georgia, 'Times New Roman', serif;
+  --font-sans: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --color-paddy-50: #eef5f0;
+  --color-paddy-100: #d6e8dc;
+  --color-paddy-200: #aecfb9;
+  --color-paddy-300: #7fb092;
+  --color-paddy-400: #4f8d6a;
+  --color-paddy-500: #2f7350;
+  --color-paddy-600: #245e42;
+  --color-paddy-700: #1f4d3a;
+  --color-paddy-800: #183c2e;
+  --color-paddy-900: #112b21;
+  --color-paddy-950: #0a1c15;
+
+  --color-leaf-400: #8cc084;
+  --color-leaf-500: #6ba368;
+
+  --color-gold-100: #fbf0d6;
+  --color-gold-300: #f0c766;
+  --color-gold-400: #e8b440;
+  --color-gold-500: #e0a526;
+  --color-gold-600: #b9841a;
+  --color-gold-700: #8c6214;
+
+  --color-soil-100: #f1e8dc;
+  --color-soil-300: #c9ad8a;
+  --color-soil-500: #9a7650;
+  --color-soil-600: #7a5a3a;
+
+  --color-parchment: #faf7f0;
+
+  --radius-card: 1.25rem;
+  --shadow-card: 0 1px 2px rgb(17 43 33 / 0.05), 0 8px 24px -12px rgb(17 43 33 / 0.18);
+  --shadow-lift: 0 2px 4px rgb(17 43 33 / 0.06), 0 18px 40px -16px rgb(17 43 33 / 0.28);
+}
+
+/* Semantic tokens → usable as bg-surface, text-ink, border-line, etc. */
+@theme inline {
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-brand: var(--brand);
+  --color-brand-ink: var(--brand-ink);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-tint: var(--tint);
+}
+
+:root {
+  --contours-white: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='600' viewBox='0 0 600 600' fill='none' stroke='%23ffffff' stroke-opacity='0.07' stroke-width='1.2'%3E%3Cpath d='M-50 120c80-40 160 30 250 0s170-90 260-40 140 70 190 40'/%3E%3Cpath d='M-50 170c90-30 170 40 260 10s160-80 250-35 150 75 190 45'/%3E%3Cpath d='M-50 220c100-25 180 45 270 18s150-70 240-30 160 80 190 52'/%3E%3Cpath d='M-50 300c70 35 150-20 240 15s180 80 270 30 110-60 190-30'/%3E%3Cpath d='M-50 350c80 30 160-15 250 20s170 70 260 25 120-55 190-28'/%3E%3Cpath d='M-50 400c90 25 170-10 260 25s160 60 250 20 130-50 190-25'/%3E%3Cpath d='M-50 480c100-20 190 30 280 5s160-60 250-25 120 40 170 20'/%3E%3Cpath d='M-50 530c100-15 190 35 280 10s160-55 250-20 120 40 170 22'/%3E%3Cellipse cx='450' cy='110' rx='60' ry='28'/%3E%3Cellipse cx='450' cy='110' rx='34' ry='14'/%3E%3Cellipse cx='130' cy='440' rx='70' ry='30'/%3E%3Cellipse cx='130' cy='440' rx='40' ry='15'/%3E%3C/svg%3E");
+  --contours-green: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='600' viewBox='0 0 600 600' fill='none' stroke='%231f4d3a' stroke-opacity='0.07' stroke-width='1.2'%3E%3Cpath d='M-50 120c80-40 160 30 250 0s170-90 260-40 140 70 190 40'/%3E%3Cpath d='M-50 170c90-30 170 40 260 10s160-80 250-35 150 75 190 45'/%3E%3Cpath d='M-50 220c100-25 180 45 270 18s150-70 240-30 160 80 190 52'/%3E%3Cpath d='M-50 300c70 35 150-20 240 15s180 80 270 30 110-60 190-30'/%3E%3Cpath d='M-50 350c80 30 160-15 250 20s170 70 260 25 120-55 190-28'/%3E%3Cpath d='M-50 400c90 25 170-10 260 25s160 60 250 20 130-50 190-25'/%3E%3Cpath d='M-50 480c100-20 190 30 280 5s160-60 250-25 120 40 170 20'/%3E%3Cpath d='M-50 530c100-15 190 35 280 10s160-55 250-20 120 40 170 22'/%3E%3Cellipse cx='450' cy='110' rx='60' ry='28'/%3E%3Cellipse cx='450' cy='110' rx='34' ry='14'/%3E%3Cellipse cx='130' cy='440' rx='70' ry='30'/%3E%3Cellipse cx='130' cy='440' rx='40' ry='15'/%3E%3C/svg%3E");
+  --contours-ink: var(--contours-green);
+  --canvas: #faf7f0;
+  --surface: #ffffff;
+  --surface-2: #f3efe4;
+  --ink: #1e2420;
+  --ink-soft: #364039;
+  --muted: #5d675f;
+  --line: #e4ddcd;
+  --brand: #1f4d3a;
+  --brand-ink: #ffffff;
+  --accent: #e0a526;
+  --accent-ink: #1e2420;
+  --tint: #eef5f0;
+  --link: #245e42;
+  --code-bg: #f3efe4;
+  color-scheme: light;
+}
+
+[data-theme='dark'] {
+  --contours-ink: var(--contours-white);
+  --canvas: #0e1a15;
+  --surface: #14241d;
+  --surface-2: #1a2e25;
+  --ink: #ecefe9;
+  --ink-soft: #cdd5cc;
+  --muted: #9eaba2;
+  --line: #2a4136;
+  --brand: #7fb092;
+  --brand-ink: #0a1c15;
+  --accent: #e8b440;
+  --accent-ink: #1e2420;
+  --tint: #183428;
+  --link: #8cc084;
+  --code-bg: #0b1511;
+  color-scheme: dark;
+}
+
+/* ------------------------------------------------------------------
+   Base
+------------------------------------------------------------------- */
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 6rem;
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    background: var(--canvas);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-feature-settings: 'cv11', 'ss01';
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  h1, h2, h3, .font-display {
+    font-family: var(--font-display);
+    font-optical-sizing: auto;
+    letter-spacing: -0.015em;
+  }
+  ::selection {
+    background: var(--color-gold-300);
+    color: var(--color-paddy-950);
+  }
+  :focus-visible {
+    outline: 2.5px solid var(--accent);
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+  }
+}
+
+/* ------------------------------------------------------------------
+   Reusable component classes
+------------------------------------------------------------------- */
+@layer components {
+  .container-site {
+    width: 100%;
+    max-width: 80rem;
+    margin-inline: auto;
+    padding-inline: 1rem;
+  }
+  @media (min-width: 640px) { .container-site { padding-inline: 1.5rem; } }
+  @media (min-width: 1024px) { .container-site { padding-inline: 2rem; } }
+
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--color-paddy-600);
+  }
+  [data-theme='dark'] .eyebrow { color: var(--color-leaf-400); }
+  .eyebrow::before {
+    content: '';
+    width: 1.5rem;
+    height: 2px;
+    border-radius: 2px;
+    background: var(--accent);
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border-radius: 999px;
+    padding: 0.75rem 1.25rem;
+    font-weight: 600;
+    font-size: 0.9375rem;
+    line-height: 1.2;
+    transition: transform 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease, color 0.15s ease;
+    text-align: center;
+  }
+  .btn:hover { transform: translateY(-1px); }
+  .btn-accent { background: var(--accent); color: var(--accent-ink); box-shadow: 0 6px 18px -8px rgb(224 165 38 / 0.7); }
+  .btn-accent:hover { background: var(--color-gold-400); }
+  .btn-brand { background: var(--brand); color: var(--brand-ink); }
+  .btn-brand:hover { filter: brightness(1.1); }
+  .btn-ghost { border: 1.5px solid var(--line); color: var(--ink); background: var(--surface); }
+  .btn-ghost:hover { border-color: var(--brand); color: var(--brand); }
+  .btn-on-dark { border: 1.5px solid rgb(255 255 255 / 0.45); color: #fff; backdrop-filter: blur(6px); background: rgb(255 255 255 / 0.06); }
+  .btn-on-dark:hover { background: rgb(255 255 255 / 0.16); border-color: #fff; }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-card);
+  }
+  .card-link {
+    transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+  }
+  .card-link:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-lift);
+    border-color: color-mix(in oklab, var(--brand) 40%, var(--line));
+  }
+
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    border-radius: 999px;
+    padding: 0.25rem 0.7rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    background: var(--tint);
+    color: var(--color-paddy-700);
+  }
+  [data-theme='dark'] .chip { color: var(--color-paddy-200); }
+
+  .icon-tile {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 0.875rem;
+    background: var(--tint);
+    color: var(--color-paddy-600);
+  }
+  [data-theme='dark'] .icon-tile { color: var(--color-leaf-400); }
+
+  .filter-chip {
+    border: 1.5px solid var(--line);
+    background: var(--surface);
+    color: var(--ink-soft);
+    border-radius: 999px;
+    padding: 0.45rem 0.95rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    transition: all 0.15s ease;
+  }
+  .filter-chip:hover { border-color: var(--brand); color: var(--brand); }
+  .filter-chip[aria-pressed='true'] { background: var(--brand); border-color: var(--brand); color: var(--brand-ink); }
+
+  .input {
+    width: 100%;
+    border: 1.5px solid var(--line);
+    background: var(--surface);
+    color: var(--ink);
+    border-radius: 999px;
+    padding: 0.7rem 1rem 0.7rem 2.75rem;
+    font-size: 0.9375rem;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+  .input::placeholder { color: var(--muted); }
+  .input:focus { outline: none; border-color: var(--brand); box-shadow: 0 0 0 4px color-mix(in oklab, var(--brand) 18%, transparent); }
+
+  /* Topographic contour background — use on dark green sections */
+  .bg-contours {
+    background-image: var(--contours-white);
+    background-size: 600px 600px;
+  }
+  .bg-contours-ink {
+    background-image: var(--contours-ink);
+    background-size: 600px 600px;
+  }
+
+  /* Scroll-reveal (progressive enhancement; see BaseLayout script) */
+  .js [data-reveal] { opacity: 0; transform: translateY(14px); transition: opacity 0.6s ease, transform 0.6s ease; }
+  .js [data-reveal].is-visible { opacity: 1; transform: none; }
+}

@@ -1,0 +1,52 @@
+---
+import { Image } from 'astro:assets';
+import { getCollection } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHeader from '@/components/PageHeader.astro';
+import Icon from '@/components/Icon.astro';
+import { url } from '@/lib/url';
+
+const people = await getCollection('people');
+const photos = import.meta.glob<{ default: ImageMetadata }>('/src/assets/people/*.jpg', { eager: true });
+const photoFor = (file: string) => photos[`/src/assets/people/${file}`]?.default;
+const orgs = [...new Set(people.map((p) => p.data.org.split(' & ')[0]))];
+---
+<BaseLayout title="People" description="The coordinators and core development team of the Landscape Crop Assessment Survey.">
+  <PageHeader
+    eyebrow="About · People"
+    title="The LCAS team"
+    description="LCAS has been co-developed by CSISA, ICAR and many others, and benefits from the contributions of many people. Here are the coordinators and core development team."
+    crumbs={[{ label: 'About', href: '/about/' }, { label: 'People' }]}
+  >
+    <ul class="mt-6 flex flex-wrap gap-2">{orgs.map((o) => <li class="chip !bg-surface !border !border-line">{o}</li>)}</ul>
+  </PageHeader>
+
+  <section class="container-site py-14 lg:py-20">
+    <ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+      {people.map((p) => {
+        const img = photoFor(p.data.photo);
+        return (
+          <li class="card flex items-center gap-4 p-5">
+            {img ? (
+              <Image src={img} alt="" width={128} height={128} class="size-16 shrink-0 rounded-full object-cover ring-4 ring-tint" />
+            ) : (
+              <span class="grid size-16 shrink-0 place-items-center rounded-full bg-tint text-brand"><Icon name="user-round" size={26} /></span>
+            )}
+            <div class="min-w-0">
+              <h2 class="font-display text-lg font-semibold leading-tight text-ink">{p.data.name}</h2>
+              <p class="mt-1 text-sm leading-snug text-muted">{p.data.role}</p>
+              <p class="mt-1.5 text-xs font-semibold uppercase tracking-wide text-paddy-600 dark:text-leaf-400">{p.data.org}</p>
+            </div>
+          </li>
+        );
+      })}
+    </ul>
+    <div class="card mt-12 flex flex-col items-start gap-4 p-7 sm:flex-row sm:items-center sm:justify-between">
+      <div>
+        <h2 class="text-xl font-semibold text-ink">Want to contribute?</h2>
+        <p class="mt-1 text-muted">We welcome new modules, datasets and analysis scripts.</p>
+      </div>
+      <a href={url('/contact/')} class="btn btn-brand">Get in touch <Icon name="arrow-right" size={18} /></a>
+    </div>
+  </section>
+</BaseLayout>

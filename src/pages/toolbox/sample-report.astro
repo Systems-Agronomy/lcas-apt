@@ -1,0 +1,14 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHeader from '@/components/PageHeader.astro';
+import ReportFrame from '@/components/ReportFrame.astro';
+import { EXAMPLES } from '@/lib/toolbox';
+
+const e = EXAMPLES.find((x) => x.slug === 'sample-report')!;
+---
+<BaseLayout title={e.title} description={e.summary}>
+  <PageHeader eyebrow="Worked example" title={e.title} description={e.summary} crumbs={[{ label: 'Toolbox', href: '/toolbox/' }, { label: e.title }]} />
+  <section class="container-site py-10 lg:py-14">
+    <ReportFrame src={e.report} title={e.title} />
+  </section>
+</BaseLayout>

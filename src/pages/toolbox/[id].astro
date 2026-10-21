@@ -1,0 +1,40 @@
+---
+import { render } from 'astro:content';
+import DocsLayout from '@/layouts/DocsLayout.astro';
+import Icon from '@/components/Icon.astro';
+import { getSteps, toolboxSidebar } from '@/lib/toolbox';
+import { url } from '@/lib/url';
+
+export async function getStaticPaths() {
+  const steps = await getSteps();
+  return steps.map((entry, i) => ({ params: { id: entry.id }, props: { entry, prev: steps[i - 1], next: steps[i + 1] } }));
+}
+const { entry, prev, next } = Astro.props;
+const { Content, headings } = await render(entry);
+const sidebar = await toolboxSidebar();
+---
+<DocsLayout
+  title={`${entry.data.title} · R toolbox`}
+  description={entry.data.summary}
+  sectionLabel="Toolbox"
+  sectionHref="/toolbox/"
+  sidebar={sidebar}
+  headings={headings}
+  prev={prev && { label: prev.data.title, href: `/toolbox/${prev.id}/` }}
+  next={next ? { label: next.data.title, href: `/toolbox/${next.id}/` } : { label: 'Sample cleaning workflow', href: '/toolbox/sample-cleaning-workflow/' }}
+>
+  <header slot="header" class="border-b border-line pb-8">
+    <nav aria-label="Breadcrumb" class="mb-5 text-sm text-muted">
+      <a href={url('/toolbox/')} class="hover:text-brand">Toolbox</a><span class="mx-1.5 opacity-60">/</span><span>Step {entry.data.step} of 6</span>
+    </nav>
+    <div class="flex items-center gap-4">
+      <span class="grid size-14 shrink-0 place-items-center rounded-2xl bg-brand font-display text-2xl font-semibold text-brand-ink">{entry.data.step}</span>
+      <h1 class="text-3xl font-semibold leading-tight text-ink sm:text-4xl">{entry.data.title}</h1>
+    </div>
+    <p class="mt-5 max-w-2xl text-lg leading-relaxed text-muted">{entry.data.summary}</p>
+    <div class="mt-6 flex gap-1.5" aria-hidden="true">
+      {Array.from({ length: 6 }, (_, k) => <span class:list={['h-1.5 flex-1 rounded-full', k < entry.data.step ? 'bg-accent' : 'bg-line']} />)}
+    </div>
+  </header>
+  <Content />
+</DocsLayout>

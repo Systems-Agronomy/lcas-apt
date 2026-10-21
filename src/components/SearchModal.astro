@@ -1,0 +1,65 @@
+---
+import Icon from './Icon.astro';
+---
+<dialog id="search-dialog" class="m-0 h-full max-h-none w-full max-w-none bg-transparent p-0 backdrop:bg-paddy-950/50 backdrop:backdrop-blur-sm sm:mx-auto sm:mt-[10vh] sm:h-auto sm:max-w-2xl" aria-label="Search">
+  <div class="card flex h-full flex-col overflow-hidden rounded-none sm:h-auto sm:max-h-[75vh] sm:rounded-[1.25rem]">
+    <div class="flex items-center justify-between border-b border-line px-5 py-3">
+      <p class="text-sm font-semibold text-ink">Search LCAS</p>
+      <button type="button" data-search-close class="grid size-9 place-items-center rounded-full text-muted hover:bg-surface-2 hover:text-ink" aria-label="Close search"><Icon name="x" size={18} /></button>
+    </div>
+    <div id="search-root" class="overflow-y-auto p-5">
+      <p class="text-sm text-muted" data-search-fallback>Loading search…</p>
+    </div>
+  </div>
+</dialog>
+
+<script>
+  const dialog = document.getElementById('search-dialog') as HTMLDialogElement;
+  let loaded = false;
+  const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+
+  async function load() {
+    if (loaded) return;
+    loaded = true;
+    const css = document.createElement('link');
+    css.rel = 'stylesheet';
+    css.href = `${base}/pagefind/pagefind-ui.css`;
+    document.head.appendChild(css);
+    const s = document.createElement('script');
+    s.src = `${base}/pagefind/pagefind-ui.js`;
+    s.onload = () => {
+      document.querySelector('[data-search-fallback]')?.remove();
+      // @ts-ignore - provided by pagefind-ui.js
+      new window.PagefindUI({ element: '#search-root', showSubResults: true, showImages: false, autofocus: true, resetStyles: false });
+      (document.querySelector('#search-root input') as HTMLInputElement | null)?.focus();
+    };
+    s.onerror = () => {
+      const fb = document.querySelector('[data-search-fallback]');
+      if (fb) fb.textContent = 'Search is available after running "npm run build" (it is generated from the built site).';
+    };
+    document.head.appendChild(s);
+  }
+  function open() { dialog.showModal(); load(); setTimeout(() => (document.querySelector('#search-root input') as HTMLInputElement | null)?.focus(), 50); }
+
+  document.querySelectorAll('[data-search-open]').forEach((b) => b.addEventListener('click', open));
+  document.querySelector('[data-search-close]')?.addEventListener('click', () => dialog.close());
+  dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); });
+  window.addEventListener('keydown', (e) => {
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); dialog.open ? dialog.close() : open(); }
+    if (e.key === '/' && !dialog.open && !(e.target as HTMLElement).closest('input, textarea')) { e.preventDefault(); open(); }
+  });
+</script>
+
+<style is:global>
+  #search-root {
+    --pagefind-ui-primary: var(--brand);
+    --pagefind-ui-text: var(--ink);
+    --pagefind-ui-background: var(--surface);
+    --pagefind-ui-border: var(--line);
+    --pagefind-ui-tag: var(--surface-2);
+    --pagefind-ui-border-width: 1.5px;
+    --pagefind-ui-border-radius: 14px;
+    --pagefind-ui-font: var(--font-sans);
+  }
+  #search-root mark { background: var(--color-gold-300); color: var(--color-paddy-950); border-radius: 3px; padding: 0 2px; }
+</style>

@@ -1,0 +1,104 @@
+---
+import Logo from './Logo.astro';
+import Icon from './Icon.astro';
+import { NAV } from '@/config';
+import { url, isActive } from '@/lib/url';
+const path = Astro.url.pathname;
+---
+<header id="site-header" class="sticky top-0 z-40 border-b border-transparent bg-canvas/80 backdrop-blur-xl transition-colors data-[scrolled=true]:border-line">
+  <div class="container-site flex h-16 items-center gap-4 lg:h-[4.5rem]">
+    <a href={url('/')} class="mr-auto rounded-lg" aria-label="LCAS home"><Logo /></a>
+
+    <nav aria-label="Main" class="hidden lg:block">
+      <ul class="flex items-center gap-1">
+        {NAV.map((item) => (
+          <li class="group relative">
+            <a
+              href={url(item.href)}
+              class:list={[
+                'flex items-center gap-1 rounded-full px-3.5 py-2 text-[0.9375rem] font-medium transition-colors',
+                isActive(path, item.href) || item.children?.some((c) => isActive(path, c.href))
+                  ? 'bg-tint text-brand'
+                  : 'text-ink-soft hover:bg-surface-2 hover:text-ink',
+              ]}
+              aria-current={isActive(path, item.href) ? 'page' : undefined}
+            >
+              {item.label}
+              {item.children && <Icon name="chevron-down" size={15} class="opacity-60 transition-transform group-hover:rotate-180" />}
+            </a>
+            {item.children && (
+              <div class="invisible absolute left-0 top-full pt-2 opacity-0 transition-all duration-150 group-focus-within:visible group-focus-within:opacity-100 group-hover:visible group-hover:opacity-100">
+                <ul class="card min-w-48 p-1.5">
+                  {item.children.map((c) => (
+                    <li>
+                      <a href={url(c.href)} class="block rounded-xl px-3 py-2 text-sm font-medium text-ink-soft hover:bg-tint hover:text-brand">{c.label}</a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </li>
+        ))}
+      </ul>
+    </nav>
+
+    <div class="flex items-center gap-1.5">
+      <button type="button" data-search-open class="flex items-center gap-2 rounded-full border border-line bg-surface px-3 py-2 text-sm text-muted transition hover:border-brand hover:text-ink" aria-label="Search the site">
+        <Icon name="search" size={17} />
+        <span class="hidden xl:inline">Search</span>
+        <kbd class="hidden rounded-md border border-line bg-surface-2 px-1.5 font-sans text-[0.7rem] font-semibold xl:inline">Ctrl K</kbd>
+      </button>
+      <button type="button" data-theme-toggle class="grid size-10 place-items-center rounded-full text-ink-soft transition hover:bg-surface-2 hover:text-ink" aria-label="Toggle dark mode">
+        <Icon name="moon" size={19} class="dark:hidden" />
+        <Icon name="sun" size={19} class="hidden dark:block" />
+      </button>
+      <button type="button" data-menu-toggle class="grid size-10 place-items-center rounded-full text-ink transition hover:bg-surface-2 lg:hidden" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-menu">
+        <Icon name="menu" size={22} />
+      </button>
+    </div>
+  </div>
+
+  <!-- Mobile menu -->
+  <div id="mobile-menu" hidden class="border-t border-line bg-canvas lg:hidden">
+    <nav aria-label="Mobile" class="container-site max-h-[calc(100dvh-4rem)] overflow-y-auto py-4">
+      <ul class="grid gap-1">
+        <li><a href={url('/')} class="block rounded-xl px-3 py-3 text-base font-medium text-ink hover:bg-surface-2">Home</a></li>
+        {NAV.map((item) => (
+          <li>
+            <a href={url(item.href)} class:list={['block rounded-xl px-3 py-3 text-base font-medium hover:bg-surface-2', isActive(path, item.href) ? 'bg-tint text-brand' : 'text-ink']}>{item.label}</a>
+            {item.children && (
+              <ul class="mb-1 ml-3 grid gap-0.5 border-l-2 border-line pl-3">
+                {item.children.filter((c) => c.href !== item.href).map((c) => (
+                  <li><a href={url(c.href)} class="block rounded-lg px-3 py-2 text-[0.9375rem] text-ink-soft hover:bg-surface-2">{c.label}</a></li>
+                ))}
+              </ul>
+            )}
+          </li>
+        ))}
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<script>
+  const header = document.getElementById('site-header')!;
+  const onScroll = () => header.dataset.scrolled = String(window.scrollY > 8);
+  onScroll();
+  window.addEventListener('scroll', onScroll, { passive: true });
+
+  const btn = document.querySelector<HTMLButtonElement>('[data-menu-toggle]')!;
+  const menu = document.getElementById('mobile-menu')!;
+  btn.addEventListener('click', () => {
+    const open = menu.hidden;
+    menu.hidden = !open;
+    btn.setAttribute('aria-expanded', String(open));
+    btn.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+    document.body.classList.toggle('overflow-hidden', open);
+  });
+
+  document.querySelector('[data-theme-toggle]')?.addEventListener('click', () => {
+    const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+    document.documentElement.dataset.theme = next;
+    try { localStorage.setItem('lcas-theme', next); } catch {}
+  });
+</script>

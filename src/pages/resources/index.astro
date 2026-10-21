@@ -1,0 +1,76 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHeader from '@/components/PageHeader.astro';
+import Icon from '@/components/Icon.astro';
+import { SITE } from '@/config';
+import { url } from '@/lib/url';
+
+const analyses = [
+  {
+    title: 'Causal forests for yield drivers',
+    author: 'Maxwell Mkondiwa',
+    text: 'A causal machine-learning analysis (generalized random forests) estimating how management practices affect yields, using LCAS data.',
+    href: '/resources/causal-forests/',
+    icon: 'trees',
+    status: 'Available',
+  },
+  {
+    title: 'Nitrogen recommendations',
+    author: 'Sonam Sherpa',
+    text: 'Spatially explicit nitrogen fertilizer recommendations derived from LCAS survey data.',
+    href: null,
+    icon: 'leaf',
+    status: 'Coming soon',
+  },
+];
+const downloads = [
+  { title: 'Standard XLSForm template', text: 'Starting point for building your own LCAS survey.', href: '/downloads/forms/standard-template.xlsx', icon: 'file-spreadsheet' },
+  { title: 'Variable dictionary', text: 'Standard variable names with the question text for each.', href: '/downloads/data/dictionary_with_questions.xlsx', icon: 'book-open' },
+  { title: 'R scripts', text: 'All toolbox functions, from import to report generation.', href: SITE.githubRepo, icon: 'github' },
+  { title: 'CIMMYT Dataverse', text: 'Full documentation for every published LCAS survey.', href: 'https://data.cimmyt.org', icon: 'database' },
+];
+---
+<BaseLayout title="Resources" description="Advanced analyses, templates and downloads for working with LCAS data.">
+  <PageHeader
+    eyebrow="Resources"
+    title="Analyses & downloads"
+    description="Advanced analyses built on LCAS data by the team, plus the templates and reference files you need to run your own survey."
+    crumbs={[{ label: 'Resources' }]}
+  />
+  <section class="container-site py-12 lg:py-16">
+    <p class="eyebrow">Advanced analytics</p>
+    <h2 class="mt-3 text-3xl font-semibold text-ink">Research notebooks</h2>
+    <div class="mt-8 grid gap-5 md:grid-cols-2">
+      {analyses.map((a) => {
+        const Tag = a.href ? 'a' : 'div';
+        return (
+          <Tag href={a.href ? url(a.href) : undefined} class:list={['card group flex flex-col p-7', a.href && 'card-link']}>
+            <div class="flex items-start justify-between">
+              <span class="icon-tile size-14"><Icon name={a.icon} size={26} /></span>
+              <span class:list={['chip', !a.href && '!bg-surface-2 !text-muted']}>{a.status}</span>
+            </div>
+            <h3 class="mt-6 text-2xl font-semibold text-ink group-hover:text-brand">{a.title}</h3>
+            <p class="mt-1 text-sm font-medium text-muted">by {a.author}</p>
+            <p class="mt-3 flex-1 leading-relaxed text-muted">{a.text}</p>
+            {a.href && <span class="mt-6 inline-flex items-center gap-1 font-semibold text-brand transition-all group-hover:gap-2">Open notebook <Icon name="arrow-right" size={17} /></span>}
+          </Tag>
+        );
+      })}
+    </div>
+
+    <p class="eyebrow mt-20">Reference files</p>
+    <h2 class="mt-3 text-3xl font-semibold text-ink">Templates & downloads</h2>
+    <ul class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      {downloads.map((d) => (
+        <li>
+          <a href={url(d.href)} class="card card-link group flex h-full flex-col p-6" {...(d.href.startsWith('/') ? { download: '' } : { target: '_blank', rel: 'noopener' })}>
+            <span class="icon-tile"><Icon name={d.icon} size={21} /></span>
+            <h3 class="mt-5 text-lg font-semibold text-ink group-hover:text-brand">{d.title}</h3>
+            <p class="mt-2 flex-1 text-sm leading-relaxed text-muted">{d.text}</p>
+            <span class="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-brand">{d.href.startsWith('/') ? 'Download' : 'Open'} <Icon name={d.href.startsWith('/') ? 'download' : 'arrow-up-right'} size={15} /></span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
+</BaseLayout>

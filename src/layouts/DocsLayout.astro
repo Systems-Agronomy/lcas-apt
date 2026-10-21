@@ -1,0 +1,131 @@
+---
+/**
+ * Three-column documentation layout: section sidebar · content · "On this page".
+ * Used by module and toolbox pages.
+ */
+import type { MarkdownHeading } from 'astro';
+import BaseLayout from './BaseLayout.astro';
+import Icon from '@/components/Icon.astro';
+import { url } from '@/lib/url';
+
+export interface SidebarLink { label: string; href: string; prefix?: string }
+export interface SidebarGroup { label: string; links: SidebarLink[] }
+interface PrevNext { label: string; href: string }
+interface Props {
+  title: string;
+  description?: string;
+  sectionLabel: string;
+  sectionHref: string;
+  sidebar: SidebarGroup[];
+  headings?: MarkdownHeading[];
+  prev?: PrevNext;
+  next?: PrevNext;
+}
+const { title, description, sectionLabel, sectionHref, sidebar, headings = [], prev, next } = Astro.props;
+const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);
+const current = Astro.url.pathname.replace(/\/$/, '');
+---
+<BaseLayout title={title} description={description}>
+  <div class="container-site grid gap-10 py-8 lg:grid-cols-[15.5rem_minmax(0,1fr)] lg:py-12 xl:grid-cols-[15.5rem_minmax(0,1fr)_13rem]">
+    <!-- Sidebar -->
+    <aside data-pagefind-ignore class="lg:sticky lg:top-24 lg:max-h-[calc(100dvh-7rem)] lg:self-start lg:overflow-y-auto lg:pb-8" aria-label={`${sectionLabel} navigation`}>
+      <details class="group card p-0 lg:border-0 lg:bg-transparent lg:shadow-none" data-sidebar>
+        <summary class="flex cursor-pointer list-none items-center justify-between px-4 py-3 font-semibold text-ink lg:hidden">
+          <span class="flex items-center gap-2"><Icon name="menu" size={18} /> {sectionLabel} menu</span>
+          <Icon name="chevron-down" size={18} class="transition group-open:rotate-180" />
+        </summary>
+        <nav class="px-2 pb-3 lg:p-0">
+          <a href={url(sectionHref)} class="mb-4 hidden items-center gap-2 px-2 text-sm font-semibold text-muted hover:text-brand lg:flex">
+            <Icon name="chevron-left" size={16} /> {sectionLabel} overview
+          </a>
+          {sidebar.map((group) => (
+            <div class="mb-5">
+              <p class="px-3 pb-1.5 text-[0.7rem] font-semibold uppercase tracking-[0.13em] text-muted">{group.label}</p>
+              <ul class="grid gap-0.5">
+                {group.links.map((l) => {
+                  const active = url(l.href).replace(/\/$/, '') === current;
+                  return (
+                    <li>
+                      <a href={url(l.href)} aria-current={active ? 'page' : undefined}
+                        class:list={['flex gap-2 rounded-lg px-3 py-1.5 text-[0.9rem] leading-snug transition',
+                          active ? 'bg-tint font-semibold text-brand' : 'text-ink-soft hover:bg-surface-2 hover:text-ink']}>
+                        {l.prefix && <span class="w-5 shrink-0 font-mono text-xs leading-[1.5rem] text-muted">{l.prefix}</span>}
+                        <span>{l.label}</span>
+                      </a>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          ))}
+        </nav>
+      </details>
+    </aside>
+
+    <!-- Content -->
+    <article class="min-w-0">
+      <slot name="header" />
+      <div class="prose mt-8">
+        <slot />
+      </div>
+
+      {(prev || next) && (
+        <nav class="mt-14 grid gap-4 border-t border-line pt-8 sm:grid-cols-2" aria-label="Previous and next">
+          {prev ? (
+            <a href={url(prev.href)} class="card card-link group p-5">
+              <span class="flex items-center gap-1 text-sm text-muted"><Icon name="arrow-left" size={15} /> Previous</span>
+              <span class="mt-1 block font-semibold text-ink group-hover:text-brand">{prev.label}</span>
+            </a>
+          ) : <span />}
+          {next && (
+            <a href={url(next.href)} class="card card-link group p-5 text-right">
+              <span class="flex items-center justify-end gap-1 text-sm text-muted">Next <Icon name="arrow-right" size={15} /></span>
+              <span class="mt-1 block font-semibold text-ink group-hover:text-brand">{next.label}</span>
+            </a>
+          )}
+        </nav>
+      )}
+    </article>
+
+    <!-- On this page -->
+    <aside data-pagefind-ignore class="hidden xl:block" aria-label="On this page">
+      {toc.length > 0 && (
+        <div class="sticky top-24">
+          <p class="text-[0.7rem] font-semibold uppercase tracking-[0.13em] text-muted">On this page</p>
+          <ul class="mt-3 grid gap-1.5 border-l border-line">
+            {toc.map((h) => (
+              <li>
+                <a href={`#${h.slug}`} data-toc-link={h.slug}
+                  class:list={['-ml-px block border-l-2 border-transparent py-0.5 text-sm leading-snug text-muted transition hover:text-ink', h.depth === 3 ? 'pl-6' : 'pl-3.5']}>{h.text}</a>
+              </li>
+            ))}
+          </ul>
+          <a href="#main" class="mt-6 inline-flex items-center gap-1.5 text-sm text-muted hover:text-brand"><Icon name="arrow-up" size={14} /> Back to top</a>
+        </div>
+      )}
+    </aside>
+  </div>
+</BaseLayout>
+
+<script>
+  // Open the sidebar by default on large screens
+  const details = document.querySelector<HTMLDetailsElement>('[data-sidebar]');
+  const mq = window.matchMedia('(min-width: 1024px)');
+  const sync = () => { if (details) details.open = mq.matches; };
+  sync();
+  mq.addEventListener('change', sync);
+
+  // Highlight the current heading in the TOC
+  const links = document.querySelectorAll<HTMLAnchorElement>('[data-toc-link]');
+  if (links.length) {
+    const map = new Map([...links].map((l) => [l.dataset.tocLink!, l]));
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e) => {
+        if (!e.isIntersecting) return;
+        links.forEach((l) => l.classList.remove('!border-accent', '!text-brand', 'font-medium'));
+        map.get(e.target.id)?.classList.add('!border-accent', '!text-brand', 'font-medium');
+      });
+    }, { rootMargin: '-20% 0px -70% 0px' });
+    map.forEach((_, id) => { const el = document.getElementById(id); if (el) io.observe(el); });
+  }
+</script>

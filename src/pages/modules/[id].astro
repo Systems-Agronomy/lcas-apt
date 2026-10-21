@@ -1,0 +1,66 @@
+---
+import { render } from 'astro:content';
+import DocsLayout from '@/layouts/DocsLayout.astro';
+import Icon from '@/components/Icon.astro';
+import { getModules, moduleSidebar, readingOrder } from '@/lib/modules';
+import { MODULE_CATEGORIES } from '@/config';
+import { url } from '@/lib/url';
+
+export async function getStaticPaths() {
+  const modules = await getModules();
+  return modules.map((entry) => ({ params: { id: entry.id }, props: { entry, modules } }));
+}
+
+const { entry, modules } = Astro.props;
+const { Content, headings } = await render(entry);
+const ordered = readingOrder(modules);
+const i = ordered.findIndex((m) => m.id === entry.id);
+const prev = ordered[i - 1];
+const next = ordered[i + 1];
+const category = MODULE_CATEGORIES.find((c) => c.id === entry.data.category)!;
+const questions = (entry.body?.match(/^\s*\d+\.\s+\*\*[A-Za-z][\w]*\*\*/gm) ?? []).length;
+const dependsOnRespondent = /Respondent/.test(entry.body ?? '') && entry.id !== 'respondent';
+---
+<DocsLayout
+  title={`${entry.data.title} module`}
+  description={entry.data.summary}
+  sectionLabel="Modules"
+  sectionHref="/modules/"
+  sidebar={moduleSidebar(modules)}
+  headings={headings}
+  prev={prev && { label: prev.data.title, href: `/modules/${prev.id}/` }}
+  next={next && { label: next.data.title, href: `/modules/${next.id}/` }}
+>
+  <header slot="header" class="border-b border-line pb-8">
+    <nav aria-label="Breadcrumb" class="mb-5 text-sm text-muted">
+      <a href={url('/modules/')} class="hover:text-brand">Survey modules</a>
+      <span class="mx-1.5 opacity-60">/</span>
+      <span>{category.label}</span>
+    </nav>
+    <div class="flex items-start gap-4">
+      <span class="icon-tile size-14 rounded-2xl"><Icon name={entry.data.icon} size={28} /></span>
+      <div>
+        <p class="font-mono text-sm font-medium text-muted">Module {String(entry.data.order).padStart(2, '0')}</p>
+        <h1 class="mt-1 text-3xl font-semibold leading-tight text-ink sm:text-4xl">{entry.data.title}</h1>
+      </div>
+    </div>
+    <p class="mt-5 max-w-2xl text-lg leading-relaxed text-muted">{entry.data.summary}</p>
+    <div class="mt-6 flex flex-wrap items-center gap-3">
+      {entry.data.form && (
+        <a href={url(entry.data.form)} download class="btn btn-brand">
+          <Icon name="file-spreadsheet" size={18} /> {entry.data.formLabel ?? 'Download XLSForm'}
+        </a>
+      )}
+      {entry.id !== 'introduction' && (
+        <a href={url('/modules/introduction/#question-types')} class="btn btn-ghost">
+          <Icon name="info" size={18} /> Question type key
+        </a>
+      )}
+      <div class="flex flex-wrap gap-2">
+        {questions > 0 && <span class="chip"><Icon name="list-checks" size={14} /> {questions} questions</span>}
+        {dependsOnRespondent && <span class="chip !bg-gold-100 !text-gold-700"><Icon name="link" size={14} /> Uses answers from other modules</span>}
+      </div>
+    </div>
+  </header>
+  <Content />
+</DocsLayout>

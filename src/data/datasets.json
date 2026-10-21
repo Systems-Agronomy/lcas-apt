@@ -1,0 +1,38 @@
+[
+  {
+    "id": "ajay-2022-rice-india",
+    "title": "Large-scale data of crop production practices applied by farmers on their largest rice plot during 2018 in eight Indian states",
+    "authors": "Ajay et al.", "year": 2022, "crop": "Rice", "country": "India", "season": "Kharif 2018",
+    "url": "https://hdl.handle.net/11529/10548656"
+  },
+  {
+    "id": "paudel-2021-wheat-nepal",
+    "title": "Data on identifying sustainable wheat productivity drivers in Nepal’s Terai",
+    "authors": "Paudel et al.", "year": 2021, "crop": "Wheat", "country": "Nepal", "season": "Rabi",
+    "url": "https://hdl.handle.net/11529/10548615"
+  },
+  {
+    "id": "ajay-2021-rice-eastern-india",
+    "title": "Data on farmers’ rice production practices during the 2017 monsoon season from eastern states of India",
+    "authors": "Ajay et al.", "year": 2021, "crop": "Rice", "country": "India", "season": "Kharif 2017",
+    "url": "https://hdl.handle.net/11529/10548605"
+  },
+  {
+    "id": "ajay-2020-wheat-eastern-india",
+    "title": "Landscape diagnostic survey data of wheat production practices and yield of 2018 from eastern India",
+    "authors": "Ajay et al.", "year": 2020, "crop": "Wheat", "country": "India", "season": "Rabi 2018",
+    "url": "https://hdl.handle.net/11529/10548507"
+  },
+  {
+    "id": "paudel-2018-lentil-nepal",
+    "title": "Lentil production practices survey during a wet-winter year in western Nepal",
+    "authors": "Paudel et al.", "year": 2018, "crop": "Lentil", "country": "Nepal", "season": "Rabi",
+    "url": "https://hdl.handle.net/11529/10548086"
+  },
+  {
+    "id": "paudel-2017-rice-nepal",
+    "title": "Nepal rice crop cut and survey data 2016",
+    "authors": "Paudel et al.", "year": 2017, "crop": "Rice", "country": "Nepal", "season": "Kharif 2016",
+    "url": "https://hdl.handle.net/11529/10968"
+  }
+]

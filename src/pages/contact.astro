@@ -1,0 +1,52 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHeader from '@/components/PageHeader.astro';
+import Icon from '@/components/Icon.astro';
+import CopyButton from '@/components/CopyButton.astro';
+import { SITE } from '@/config';
+import { url } from '@/lib/url';
+const topics = [
+  { icon: 'clipboard-list', text: 'Deploying LCAS in a new region, crop or season' },
+  { icon: 'database', text: 'Accessing or reusing LCAS datasets' },
+  { icon: 'layers', text: 'Contributing a new module or extension' },
+  { icon: 'users', text: 'Research collaborations and partnerships' },
+];
+---
+<BaseLayout title="Contact" description="Get in touch with the LCAS team.">
+  <PageHeader eyebrow="Contact" title="We would love to hear from you" description="Questions about the survey, the data or the code? Reach out to the LCAS team." crumbs={[{ label: 'Contact' }]} />
+  <section class="container-site py-12 lg:py-16">
+    <div class="grid gap-6 lg:grid-cols-[1.3fr_1fr]">
+      <div class="relative overflow-hidden rounded-[1.5rem] bg-paddy-800 p-8 text-white sm:p-10">
+        <div class="bg-contours absolute inset-0" aria-hidden="true"></div>
+        <div class="relative">
+          <span class="grid size-14 place-items-center rounded-2xl bg-gold-500 text-paddy-950"><Icon name="mail" size={26} /></span>
+          <h2 class="mt-6 text-3xl font-semibold">Email the team</h2>
+          <p class="mt-2 text-white/75">We usually reply within a few working days.</p>
+          <div class="mt-8 flex flex-wrap items-center gap-3">
+            <a href={`mailto:${SITE.email}?subject=LCAS%20enquiry`} class="btn btn-accent">{SITE.email}</a>
+            <CopyButton text={SITE.email} label="Copy address" />
+          </div>
+        </div>
+      </div>
+      <div class="grid gap-4">
+        <a href={SITE.github} class="card card-link flex items-center gap-4 p-6">
+          <span class="icon-tile"><Icon name="github" size={20} /></span>
+          <div><h3 class="font-semibold text-ink">GitHub</h3><p class="text-sm text-muted">Report issues and contribute code</p></div>
+          <Icon name="arrow-up-right" size={18} class="ml-auto text-muted" />
+        </a>
+        <a href={SITE.twitter} class="card card-link flex items-center gap-4 p-6">
+          <span class="icon-tile"><Icon name="x" size={18} /></span>
+          <div><h3 class="font-semibold text-ink">{SITE.twitterHandle}</h3><p class="text-sm text-muted">News from the CSISA project</p></div>
+          <Icon name="arrow-up-right" size={18} class="ml-auto text-muted" />
+        </a>
+      </div>
+    </div>
+    <div class="mt-12">
+      <h2 class="text-2xl font-semibold text-ink">We can help with</h2>
+      <ul class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {topics.map((t) => <li class="card flex items-start gap-3 p-5"><span class="icon-tile size-10"><Icon name={t.icon} size={19} /></span><span class="text-[0.9375rem] font-medium text-ink-soft">{t.text}</span></li>)}
+      </ul>
+    </div>
+    <p class="mt-10 text-sm text-muted">Looking for people? See the <a href={url('/about/people/')} class="font-semibold text-brand hover:underline">team page</a>.</p>
+  </section>
+</BaseLayout>

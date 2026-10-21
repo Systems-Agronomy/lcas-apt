@@ -1,0 +1,20 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Icon from '@/components/Icon.astro';
+import { url } from '@/lib/url';
+---
+<BaseLayout title="Page not found" noindex>
+  <section class="bg-contours-ink">
+    <div class="container-site flex min-h-[60vh] flex-col items-center justify-center py-20 text-center">
+      <span class="icon-tile size-16 rounded-2xl"><Icon name="map-pin-off" size={30} /></span>
+      <p class="mt-6 font-display text-7xl font-semibold text-line">404</p>
+      <h1 class="mt-2 text-3xl font-semibold text-ink">This plot is empty</h1>
+      <p class="mt-3 max-w-md text-muted">The page you are looking for has moved or does not exist. The site was recently redesigned, so try search or one of these:</p>
+      <div class="mt-8 flex flex-wrap justify-center gap-3">
+        <a href={url('/')} class="btn btn-brand">Go home</a>
+        <a href={url('/modules/')} class="btn btn-ghost">Survey modules</a>
+        <button type="button" data-search-open class="btn btn-ghost"><Icon name="search" size={17} /> Search</button>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

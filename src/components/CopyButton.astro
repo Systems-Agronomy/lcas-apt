@@ -1,0 +1,21 @@
+---
+import Icon from './Icon.astro';
+interface Props { text: string; label?: string }
+const { text, label = 'Copy' } = Astro.props;
+---
+<button type="button" data-copy={text} class="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-line bg-surface px-3 py-1.5 text-sm font-semibold text-ink-soft transition hover:border-brand hover:text-brand">
+  <Icon name="copy" size={15} /> <span>{label}</span>
+</button>
+<script>
+  document.querySelectorAll<HTMLButtonElement>('[data-copy]').forEach((b) => {
+    if (b.dataset.bound) return;
+    b.dataset.bound = '1';
+    b.addEventListener('click', async () => {
+      const span = b.querySelector('span')!;
+      const old = span.textContent;
+      try { await navigator.clipboard.writeText(b.dataset.copy!); span.textContent = 'Copied'; }
+      catch { span.textContent = 'Select & copy'; }
+      setTimeout(() => (span.textContent = old), 1600);
+    });
+  });
+</script>
