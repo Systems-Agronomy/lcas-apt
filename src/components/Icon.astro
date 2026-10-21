@@ -1,7 +1,7 @@
 ---
 /**
  * <Icon name="sprout" /> — renders any Lucide icon by its kebab-case name
- * (https://lucide.dev/icons), plus brand marks "github" and "x".
+ * (https://lucide.dev/icons), plus brand marks "github" and "twitter-x".
  */
 import * as lucide from '@lucide/astro';
 import { siGithub, siX } from 'simple-icons';
@@ -13,7 +13,7 @@ interface Props {
   strokeWidth?: number;
 }
 const { name, size = 20, class: className, strokeWidth = 1.75 } = Astro.props;
-const brands: Record<string, string> = { github: siGithub.path, x: siX.path };
+const brands: Record<string, string> = { github: siGithub.path, 'twitter-x': siX.path };
 const pascal = name.replace(/(^|-)([a-z0-9])/g, (_, __, c) => c.toUpperCase());
 const Cmp = (lucide as Record<string, any>)[pascal];
 if (!brands[name] && !Cmp) throw new Error(`Unknown icon "${name}"`);
