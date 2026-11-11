@@ -5,7 +5,12 @@ import BaseLayout from '@/layouts/BaseLayout.astro';
 import Icon from '@/components/Icon.astro';
 import PartnerWall from '@/components/PartnerWall.astro';
 import PublicationCard from '@/components/PublicationCard.astro';
+import FieldPhoto from '@/components/FieldPhoto.astro';
 import hero from '@/assets/images/hero-field.jpg';
+import fieldInterview from '@/assets/images/field-interview.jpg';
+import dataReview from '@/assets/images/data-review.jpg';
+import communityGroup from '@/assets/images/community-group.jpg';
+import farmInputs from '@/assets/images/farm-inputs.jpg';
 import { SITE, STATS, MODULE_CATEGORIES } from '@/config';
 import { url } from '@/lib/url';
 
@@ -114,6 +119,37 @@ const features = [
           </li>
         ))}
       </ol>
+    </div>
+  </section>
+
+  <!-- IN THE FIELD -->
+  <section class="container-site pb-20 lg:pb-28">
+    <div class="mx-auto max-w-2xl text-center" data-reveal>
+      <p class="eyebrow justify-center">On the ground</p>
+      <h2 class="mt-4 text-3xl font-semibold leading-tight text-ink sm:text-4xl">What landscape-scale fieldwork looks like</h2>
+      <p class="mt-4 text-lg text-muted">Enumerators, partners and farmers across the survey sites that generate LCAS data.</p>
+    </div>
+    <div class="mt-12 grid grid-cols-2 gap-4 lg:grid-cols-4 lg:grid-rows-[14rem_14rem] lg:gap-5" data-reveal>
+      <FieldPhoto
+        src={fieldInterview}
+        alt="Team members use tablets to record survey data at an outdoor worktable"
+        class="aspect-square lg:col-span-2 lg:row-span-2 lg:aspect-auto"
+      />
+      <FieldPhoto
+        src={dataReview}
+        alt="Team members reviewing survey data together on a shared screen"
+        class="aspect-square lg:col-span-2 lg:aspect-auto"
+      />
+      <FieldPhoto
+        src={communityGroup}
+        alt="LCAS team members and local farmers gather for a group photo"
+        class="aspect-square lg:aspect-auto"
+      />
+      <FieldPhoto
+        src={farmInputs}
+        alt="Field staff inspecting fertilizer bags on a farm"
+        class="aspect-square lg:aspect-auto"
+      />
     </div>
   </section>
 
