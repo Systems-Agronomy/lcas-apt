@@ -5,7 +5,7 @@
 export const SITE = {
   name: 'LCAS',
   title: 'Landscape Crop Assessment Survey',
-  tagline: 'Better crop decisions, from field to landscape',
+  tagline: 'From farm-level data to landscape-scale decisions',
   description:
     'The Landscape Crop Assessment Survey (LCAS) is an open survey system for cost-effective, landscape-scale data on smallholder crop production in South Asia.',
   // TODO: confirm the public contact address (the old homepage had a placeholder).
