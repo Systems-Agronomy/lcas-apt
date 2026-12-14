@@ -14,6 +14,9 @@ import farmInputs from '@/assets/images/farm-inputs.jpg';
 import { SITE, STATS, MODULE_CATEGORIES } from '@/config';
 import { url } from '@/lib/url';
 
+// Stats bar under the hero ("LCAS in numbers"). Temporarily hidden; set to true to show it again.
+const showStats = false;
+
 const modules = (await getCollection('modules')).sort((a, b) => a.data.order - b.data.order);
 const datasets = await getCollection('datasets');
 const publications = (await getCollection('publications'))
@@ -63,7 +66,7 @@ const features = [
     <div class="absolute inset-0 -z-10 bg-gradient-to-r from-paddy-950/95 via-paddy-900/80 to-paddy-900/25" aria-hidden="true"></div>
     <div class="absolute inset-x-0 bottom-0 -z-10 h-40 bg-gradient-to-t from-paddy-950/70 to-transparent" aria-hidden="true"></div>
 
-    <div class="container-site pb-36 pt-20 sm:pt-28 lg:pb-44 lg:pt-36">
+    <div class:list={['container-site pt-20 sm:pt-28 lg:pt-36', showStats ? 'pb-36 lg:pb-44' : 'pb-20 lg:pb-28']}>
       <div class="max-w-2xl" data-reveal>
         <h1 class="text-[2.6rem] font-semibold leading-[1.05] text-white sm:text-6xl lg:text-7xl">
           From farm-level data to <span class="italic text-gold-400">landscape-scale decisions.</span>
@@ -79,7 +82,8 @@ const features = [
     </div>
   </section>
 
-  <!-- STATS -->
+  <!-- STATS (hidden while showStats is false) -->
+  {showStats && (
   <section class="container-site relative z-10 -mt-20 lg:-mt-24" aria-label="LCAS in numbers">
     <dl class="card grid grid-cols-2 divide-line overflow-hidden lg:grid-cols-4 lg:divide-x" data-reveal>
       {STATS.map((s, i) => (
@@ -90,6 +94,7 @@ const features = [
       ))}
     </dl>
   </section>
+  )}
 
   <!-- WHAT IS LCAS -->
   <section class="container-site py-20 lg:py-28">
