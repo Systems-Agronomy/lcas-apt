@@ -17,7 +17,7 @@ const years = [...new Set(pubs.map((p) => p.data.year))];
   <PageHeader
     eyebrow="Research"
     title="Publications"
-    description="Many publications have been produced about LCAS and with LCAS data. Below are key peer-reviewed papers, data papers and documentation, all available as PDFs."
+    description="Many publications have been produced about LCAS and with LCAS data. Below are key peer-reviewed papers, data papers and documentation."
     crumbs={[{ label: 'Publications' }]}
     dark
   />
@@ -32,19 +32,23 @@ const years = [...new Set(pubs.map((p) => p.data.year))];
         <div class="grid gap-4 md:grid-cols-[6rem_1fr]" data-year-group>
           <h2 class="font-display text-3xl font-semibold text-line md:sticky md:top-24 md:self-start md:text-4xl">{y}</h2>
           <ul class="grid gap-3">
-            {pubs.filter((p) => p.data.year === y).map((p) => (
+            {pubs.filter((p) => p.data.year === y).map((p) => {
+              const href = p.data.link ?? (p.data.file ? url(`/publications/${p.data.file}`) : undefined);
+              const El = href ? 'a' : 'div';
+              return (
               <li data-pub={p.data.type}>
-                <a href={url(`/publications/${p.data.file}`)} target="_blank" rel="noopener" class="card card-link group flex items-start gap-4 p-5 sm:p-6">
+                <El {...(href ? { href, target: '_blank', rel: 'noopener' } : {})} class:list={['card flex items-start gap-4 p-5 sm:p-6', href && 'card-link group']}>
                   <span class="icon-tile hidden sm:grid"><Icon name={p.data.type === 'documentation' ? 'book-open' : p.data.type === 'data' ? 'database' : 'file-text'} size={20} /></span>
                   <div class="min-w-0 flex-1">
                     <p class="text-xs font-semibold uppercase tracking-[0.1em] text-muted">{types.find((t) => t.id === p.data.type)!.label.replace(/s$/, '')} · <span class="normal-case tracking-normal italic">{p.data.venue}</span></p>
                     <h3 class="mt-1.5 font-display text-lg font-semibold leading-snug text-ink group-hover:text-brand">{p.data.title}</h3>
                     <p class="mt-1.5 text-sm text-muted">{p.data.authors} ({p.data.year})</p>
                   </div>
-                  <span class="hidden shrink-0 items-center gap-1 self-center rounded-full border border-line px-3 py-1.5 text-sm font-semibold text-brand sm:inline-flex"><Icon name="download" size={15} /> PDF</span>
-                </a>
+                  <span class="hidden shrink-0 items-center gap-1 self-center rounded-full border border-line px-3 py-1.5 text-sm font-semibold text-brand sm:inline-flex">{p.data.link ? <><Icon name="external-link" size={15} /> View</> : p.data.file ? <><Icon name="download" size={15} /> PDF</> : <><Icon name="mail" size={15} /> {p.data.note}</>}</span>
+                </El>
               </li>
-            ))}
+              );
+            })}
           </ul>
         </div>
       ))}

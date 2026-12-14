@@ -41,8 +41,11 @@ const publications = defineCollection({
   loader: file('src/data/publications.json'),
   schema: z.object({
     type: z.enum(['analysis', 'data', 'documentation']),
-    authors: z.string(), year: z.number(), venue: z.string(), title: z.string(), file: z.string(),
-  }),
+    authors: z.string(), year: z.number(), venue: z.string(), title: z.string(),
+    // A PDF in public/publications/ (file), an external link (link), or, when
+    // neither exists, a short note such as "Available upon request".
+    file: z.string().optional(), link: z.string().url().optional(), note: z.string().optional(),
+  }).refine((d) => d.file || d.link || d.note, { message: 'publication needs file, link or note' }),
 });
 
 export const collections = { modules, toolbox, people, datasets, publications };
