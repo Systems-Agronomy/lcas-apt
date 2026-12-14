@@ -6,7 +6,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-const BASE = (process.env.BASE_PATH ?? '/lcas').replace(/\/$/, '');
+const BASE = (process.env.BASE_PATH ?? '/lcas-apt').replace(/\/$/, '');
 const map = JSON.parse(fs.readFileSync('src/data/redirects.json', 'utf8'));
 let count = 0;
 for (const [from, to] of Object.entries(map)) {

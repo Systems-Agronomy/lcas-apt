@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://systems-agronomy.github.io/lcas/sitemap-index.xml
+Sitemap: https://systems-agronomy.github.io/lcas-apt/sitemap-index.xml

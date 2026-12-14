@@ -11,7 +11,7 @@ export const SITE = {
   // TODO: confirm the public contact address (the old homepage had a placeholder).
   email: 'ajm9@cornell.edu',
   github: 'https://github.com/Systems-Agronomy',
-  githubRepo: 'https://github.com/Systems-Agronomy/lcas',
+  githubRepo: 'https://github.com/Systems-Agronomy/lcas-apt',
   twitter: 'https://twitter.com/CSISAProject',
   twitterHandle: '@CSISAProject',
   // Google Analytics 4 measurement ID. Set to '' to disable.

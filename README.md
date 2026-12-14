@@ -2,13 +2,13 @@
 
 The website for the **Landscape Crop Assessment Survey (LCAS)**. It is a static site built with [Astro](https://astro.build) and [Tailwind CSS](https://tailwindcss.com), and deployed to GitHub Pages.
 
-Live URL (default config): `https://systems-agronomy.github.io/lcas/`
+Live URL (default config): `https://systems-agronomy.github.io/lcas-apt/`
 
 ## Quick start
 
 ```bash
 npm install
-npm run dev       # http://localhost:4321/lcas/
+npm run dev       # http://localhost:4321/lcas-apt/
 npm run build     # static site → dist/ (+ search index + legacy redirects)
 npm run preview   # serve the built site locally
 ```
@@ -103,7 +103,7 @@ These use normal Markdown with fenced ```` ```r ```` code blocks, which get synt
 
 ### Links inside Markdown
 
-Write internal links from the site root, such as `/datasets/` or `/downloads/code/calc_yield.R`. The base path (`/lcas`) is added automatically.
+Write internal links from the site root, such as `/datasets/` or `/downloads/code/calc_yield.R`. The base path (`/lcas-apt`) is added automatically.
 
 ### People, datasets, publications
 
@@ -127,7 +127,7 @@ If you deploy under a different URL, set environment variables for the build:
 SITE_URL=https://example.org BASE_PATH=/ npm run build
 ```
 
-Old Jekyll URLs (for example `/lcas/module_documentation/04_cropcut.html`) redirect to their new pages through `scripts/write-redirects.mjs`.
+The old Jekyll site stays online at `https://systems-agronomy.github.io/lcas/`. `scripts/write-redirects.mjs` writes redirect pages for old page paths (for example `module_documentation/04_cropcut.html`) under the new base path, so they only take effect if the site is later served at `/lcas`.
 
 ## Features
 
