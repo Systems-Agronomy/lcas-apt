@@ -3,7 +3,7 @@
  * social links, headline stats and navigation.
  */
 export const SITE = {
-  name: 'LCAS',
+  name: 'LCAS-APT',
   title: 'Landscape Crop Assessment Survey',
   tagline: 'From farm-level data to landscape-scale decisions',
   description:
