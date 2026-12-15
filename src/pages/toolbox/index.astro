@@ -4,7 +4,6 @@ import PageHeader from '@/components/PageHeader.astro';
 import Icon from '@/components/Icon.astro';
 import WorkflowDiagram from '@/components/WorkflowDiagram.astro';
 import { getSteps, EXAMPLES } from '@/lib/toolbox';
-import { SITE } from '@/config';
 import { url } from '@/lib/url';
 
 const steps = await getSteps();
@@ -19,7 +18,6 @@ const steps = await getSteps();
   >
     <div class="mt-8 flex flex-wrap gap-3">
       <a href={url(`/toolbox/${steps[0].id}/`)} class="btn btn-accent">Start with step 1 <Icon name="arrow-right" size={18} /></a>
-      <a href={SITE.githubRepo} class="btn btn-on-dark"><Icon name="github" size={17} /> Clone the repository</a>
     </div>
   </PageHeader>
 
