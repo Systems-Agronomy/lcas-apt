@@ -1,9 +1,8 @@
 ---
-import { Image } from 'astro:assets';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import PageHeader from '@/components/PageHeader.astro';
 import Icon from '@/components/Icon.astro';
-import workflow from '@/assets/images/workflow-analysis.png';
+import WorkflowDiagram from '@/components/WorkflowDiagram.astro';
 import { getSteps, EXAMPLES } from '@/lib/toolbox';
 import { SITE } from '@/config';
 import { url } from '@/lib/url';
@@ -49,9 +48,9 @@ const steps = await getSteps();
       ))}
     </ol>
 
-    <figure class="card mt-14 overflow-hidden p-4 sm:p-6">
-      <Image src={workflow} alt="Diagram of the LCAS analysis workflow: data collection, import, cleaning, adding variables, automated analytics and advanced analytics" widths={[800, 1600, 2400]} sizes="(min-width: 1280px) 1200px, 100vw" class="w-full rounded-xl bg-white" />
-      <figcaption class="mt-4 text-center text-sm text-muted">The LCAS analysis workflow.</figcaption>
+    <figure class="mt-16">
+      <WorkflowDiagram />
+      <figcaption class="mt-6 text-center text-sm text-muted">The LCAS analysis workflow.</figcaption>
     </figure>
 
     <div class="mt-20">
