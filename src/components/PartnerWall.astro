@@ -1,17 +1,38 @@
 ---
 import { Image } from 'astro:assets';
 import { PARTNER_GROUPS } from '@/data/partners';
+
+// Size each logo so they all cover a similar visual area, whatever their shape:
+// wide logos get shorter, square or tall logos get taller (capped by the card).
+const TARGET_AREA = 5600; // px²
+const MAX_HEIGHT = 80;
+const logoBox = (logo: { src: { width: number; height: number }; content?: [number, number, number, number] }) => {
+  const [x, y, cw, ch] = logo.content ?? [0, 0, logo.src.width, logo.src.height];
+  const ratio = cw / ch;
+  const height = Math.min(Math.sqrt(TARGET_AREA / ratio), MAX_HEIGHT);
+  const width = Math.round(height * ratio);
+  const pct = (n: number) => `${(n * 100).toFixed(3)}%`;
+  return {
+    width,
+    // Box around the logo itself; it keeps its shape when the card is narrower than `width`.
+    box: `width: ${width}px; max-width: 100%; aspect-ratio: ${cw} / ${ch}`,
+    // The whole image, scaled and shifted so only the logo shows inside the box.
+    img: `width: ${pct(logo.src.width / cw)}; left: ${pct(-x / cw)}; top: ${pct(-y / ch)}; max-width: none`,
+  };
+};
 ---
 <div class="grid gap-10">
   {PARTNER_GROUPS.map((group) => (
-    <div>
-      <h3 class="mb-4 text-center font-sans text-xs font-semibold uppercase tracking-[0.14em] text-muted">{group.label}</h3>
+    <div class:list={[!group.label && '-mt-6']}>
+      {group.label && <h3 class="mb-4 text-center font-sans text-xs font-semibold uppercase tracking-[0.14em] text-muted">{group.label}</h3>}
       <ul class="flex flex-wrap justify-center gap-4">
         {group.logos.map((logo) => (
           <li>
             <a href={logo.url} target="_blank" rel="noopener noreferrer" title={logo.name}
-               class="group flex h-24 w-40 items-center justify-center rounded-2xl border border-line bg-white px-5 transition hover:-translate-y-0.5 hover:shadow-[var(--shadow-card)] sm:w-48">
-              <Image src={logo.src} alt={logo.name} height={56} class="max-h-12 w-auto object-contain opacity-75 grayscale transition duration-300 group-hover:opacity-100 group-hover:grayscale-0" />
+               class="group flex h-28 w-40 items-center justify-center rounded-2xl border border-line bg-white px-5 transition hover:-translate-y-0.5 hover:shadow-[var(--shadow-card)] sm:w-52">
+              <span class="relative block overflow-hidden" style={logoBox(logo).box}>
+                <Image src={logo.src} alt={logo.name} width={Math.min(Math.round(logoBox(logo).width * 2 * logo.src.width / (logo.content?.[2] ?? logo.src.width)), logo.src.width)} style={logoBox(logo).img} class="absolute h-auto" />
+              </span>
             </a>
           </li>
         ))}

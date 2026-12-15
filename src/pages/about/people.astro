@@ -7,7 +7,7 @@ import Icon from '@/components/Icon.astro';
 import { url } from '@/lib/url';
 
 const people = await getCollection('people');
-const photos = import.meta.glob<{ default: ImageMetadata }>('/src/assets/people/*.jpg', { eager: true });
+const photos = import.meta.glob<{ default: ImageMetadata }>('/src/assets/people/*.{jpg,png}', { eager: true });
 const photoFor = (file: string) => photos[`/src/assets/people/${file}`]?.default;
 const orgs = [...new Set(people.map((p) => p.data.org.split(' & ')[0]))];
 ---
