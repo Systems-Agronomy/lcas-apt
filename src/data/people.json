@@ -3,6 +3,8 @@
   { "id": "au", "name": "Anton Urfels", "role": "Senior Water Scientist", "org": "IRRI", "photo": "au.jpg" },
   { "id": "jvs", "name": "João Vasco Silva", "role": "Professor, Tropical Plant Production", "org": "University of Hohenheim", "photo": "joao_vasco_silva.png" },
   { "id": "rs", "name": "Royette Santos", "role": "Associate Scientist - Agronomy", "org": "IRRI", "photo": "" },
+  { "id": "aa2", "name": "Aminou Arouna", "role": "Program Leader & Impact Assessment Economist", "org": "AfricaRice", "photo": "aminou Arouna.jpeg" },
+  { "id": "ob", "name": "Oscar Bautista", "role": "Geospatial & EO Data Scientist", "org": "", "photo": "oscar bautista.jpeg" },
   { "id": "pc", "name": "Peter Craufurd", "role": "CSISA Project Leader (India)", "org": "CIMMYT", "photo": "pc.jpg" },
   { "id": "rkm", "name": "Ram K. Malik", "role": "CSISA India Country Coordinator", "org": "CIMMYT", "photo": "rkm.jpg" },
   { "id": "vk", "name": "Virender Kumar", "role": "Research Leader, Climate-adaptive Agronomy & Mechanization", "org": "IRRI", "photo": "vk.jpg" },

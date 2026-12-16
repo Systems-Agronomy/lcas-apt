@@ -7,9 +7,9 @@ import Icon from '@/components/Icon.astro';
 import { url } from '@/lib/url';
 
 const people = await getCollection('people');
-const photos = import.meta.glob<{ default: ImageMetadata }>('/src/assets/people/*.{jpg,png}', { eager: true });
+const photos = import.meta.glob<{ default: ImageMetadata }>('/src/assets/people/*.{jpg,jpeg,png}', { eager: true });
 const photoFor = (file: string) => photos[`/src/assets/people/${file}`]?.default;
-const orgs = [...new Set(people.map((p) => p.data.org.split(' & ')[0]))];
+const orgs = [...new Set(people.map((p) => p.data.org.split(' & ')[0]).filter(Boolean))];
 ---
 <BaseLayout title="People" description="The coordinators and core development team of the Landscape Crop Assessment Survey.">
   <PageHeader
@@ -36,7 +36,7 @@ const orgs = [...new Set(people.map((p) => p.data.org.split(' & ')[0]))];
             <div class="min-w-0">
               <h2 class="font-display text-lg font-semibold leading-tight text-ink">{p.data.name}</h2>
               <p class="mt-1 text-sm leading-snug text-muted">{p.data.role}</p>
-              <p class="mt-1.5 text-xs font-semibold uppercase tracking-wide text-paddy-600 dark:text-leaf-400">{p.data.org}</p>
+              {p.data.org && <p class="mt-1.5 text-xs font-semibold uppercase tracking-wide text-paddy-600 dark:text-leaf-400">{p.data.org}</p>}
             </div>
           </li>
         );
