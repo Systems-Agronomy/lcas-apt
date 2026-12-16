@@ -23,6 +23,43 @@ const analyses = [
     status: 'Coming soon',
   },
 ];
+// Localized surveys: crop > country. List a country only once its files are ready.
+// `template` is a path under public/; `dataset` is the published survey data.
+interface Localization {
+  country: string;
+  region?: string;
+  template: { title: string; text: string; href: string };
+  dataset?: { title: string; text: string; href: string };
+}
+const localizations: { crop: string; icon: string; places: Localization[] }[] = [
+  {
+    crop: 'Rice',
+    icon: 'wheat',
+    places: [
+      {
+        country: 'Nepal',
+        template: {
+          title: 'Survey template',
+          text: 'The LCAS rice survey form adapted for Nepal, in XLSForm format.',
+          href: '/downloads/localizations/rice-NPL/nepal-rice-lds-survey-template.xlsx',
+        },
+        dataset: {
+          title: 'Survey data',
+          text: 'Rice production practices and yield from Nepal’s Terai: 2,917 households in 2019 and 2,122 in 2020.',
+          href: 'https://data.cimmyt.org/dataset.xhtml?persistentId=hdl:11529/10549035',
+        },
+      },
+      {
+        country: 'Thailand',
+        template: {
+          title: 'Survey template',
+          text: 'A baseline survey form for rice farming in Thailand, in English and Thai, in XLSForm format.',
+          href: '/downloads/localizations/rice-THA/thailand-rice-survey-template.xlsx',
+        },
+      },
+    ],
+  },
+];
 const downloads = [
   { title: 'Standard XLSForm template', text: 'Starting point for building your own LCAS survey.', href: '/downloads/forms/standard-template.xlsx', icon: 'file-spreadsheet' },
   { title: 'Variable dictionary', text: 'Standard variable names with the question text for each.', href: '/downloads/data/dictionary_with_questions.xlsx', icon: 'book-open' },
@@ -39,7 +76,42 @@ const downloads = [
     dark
   />
   <section class="container-site py-12 lg:py-16">
-    <p class="eyebrow">Advanced analytics</p>
+    <p class="eyebrow">Localizations</p>
+    <h2 class="mt-3 text-3xl font-semibold text-ink">Crops & Countries</h2>
+    <div class="mt-8 grid gap-6">
+      {localizations.map(({ crop, icon, places }) => (
+        <div class="card overflow-hidden">
+          <div class="flex items-center gap-4 border-b border-line p-6 sm:px-7">
+            <span class="icon-tile size-14"><Icon name={icon} size={26} /></span>
+            <h3 class="text-2xl font-semibold text-ink">{crop}</h3>
+          </div>
+          <ul class="divide-y divide-line">
+            {places.map((p) => (
+              <li class="grid gap-6 p-6 sm:p-7 lg:grid-cols-[12rem_1fr_1fr] lg:gap-10">
+                <div>
+                  <h4 class="flex items-center gap-2 text-lg font-semibold text-ink"><Icon name="map-pin" size={18} class="shrink-0 text-brand" />{p.country}</h4>
+                  {p.region && <p class="mt-1 text-sm text-muted">{p.region}</p>}
+                </div>
+                <div class="flex flex-col items-start">
+                  <h5 class="font-semibold text-ink">{p.template.title}</h5>
+                  <p class="mt-1 mb-4 text-sm leading-relaxed text-muted">{p.template.text}</p>
+                  <a href={url(p.template.href)} download class="btn btn-brand mt-auto" aria-label={`Download the ${p.country} ${crop.toLowerCase()} survey template (Excel)`}><Icon name="download" size={17} /> Download Excel</a>
+                </div>
+                {p.dataset && (
+                  <div class="flex flex-col items-start">
+                    <h5 class="font-semibold text-ink">{p.dataset.title}</h5>
+                    <p class="mt-1 mb-4 text-sm leading-relaxed text-muted">{p.dataset.text}</p>
+                    <a href={p.dataset.href} target="_blank" rel="noopener" class="btn btn-ghost mt-auto" aria-label={`View the ${p.country} ${crop.toLowerCase()} survey data on CIMMYT Dataverse`}>View on Dataverse <Icon name="arrow-up-right" size={17} /></a>
+                  </div>
+                )}
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </div>
+
+    <p class="eyebrow mt-20">Advanced analytics</p>
     <h2 class="mt-3 text-3xl font-semibold text-ink">Research notebooks</h2>
     <div class="mt-8 grid gap-5 md:grid-cols-2">
       {analyses.map((a) => {
